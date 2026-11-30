@@ -1,2 +1,2383 @@
-<h1>Hello Mac</h1>
-<p>這是我的第一個網頁。</p>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>阿熊老師的環境生態研究室 | Environmental Ecology Lab (EEL)</title>
+  <meta name="description" content="阿熊老師的環境生態研究室 (EEL)：整合高中生物、標本學、探究與實作、閱讀思考表達數位教室、互動實用套件、生物筆記與博物圖鑑。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       全站配色與字體設定（想換風格時，只需修改這幾個色碼）
+       ============================================================ */
+    :root {
+      --bg-paper: #F7F5F0;       /* 暖米白標本紙底色 */
+      --bg-card: #FFFFFF;        /* 卡片純白底 */
+      --bg-subtle: #EEECE3;      /* 次要區塊柔和底色 */
+      --primary: #2D5241;        /* 深苔蘚綠（主色） */
+      --primary-hover: #213F31;  /* 主色懸停加深 */
+      --primary-soft: #E4EFE9;   /* 主色淺底 */
+      --accent: #C27832;         /* 琥珀標本墨（強調色） */
+      --accent-soft: #FBF0E4;    /* 強調色淺底 */
+      --text-main: #222724;      /* 主文字深炭灰 */
+      --text-muted: #5A645E;     /* 次要文字灰綠 */
+      --border: #DDD8CC;         /* 柔和邊框線 */
+      --shadow-sm: 0 2px 10px rgba(34, 39, 36, 0.04);
+      --shadow-md: 0 10px 30px rgba(34, 39, 36, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --nav-height: 70px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: "Noto Serif TC", Georgia, serif;
+      line-height: 1.35;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 80px 0;
+      scroll-margin-top: var(--nav-height);
+    }
+
+    section.alt-bg {
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ==================== 頂部導覽列 ==================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: var(--nav-height);
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      box-shadow: 0 3px 10px rgba(45, 82, 65, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-family: "Noto Serif TC", serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    /* 手機抽屜選單 */
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: var(--bg-paper);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 14px 20px 20px;
+      z-index: 890;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mobile-drawer a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .mobile-drawer a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* ==================== 首屏 Hero（方案 A） ==================== */
+    .hero {
+      padding: 56px 0 68px;
+      background-image:
+        radial-gradient(rgba(45, 82, 65, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+    }
+
+    .hero-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      color: var(--text-main);
+      margin-bottom: 18px;
+      white-space: pre-line;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-intro {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      max-width: 540px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(45, 82, 65, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hero-pillars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pillar-chip {
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* 首屏右側：生態主視覺 + 公告卡 */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-visual-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-media {
+      aspect-ratio: 16 / 10;
+      background: #E9EFEA;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-caption-bar {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+      background: #FCFBF8;
+    }
+
+    .hero-caption-text {
+      color: var(--text-muted);
+    }
+
+    .hero-caption-code {
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .bulletin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bulletin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .bulletin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bulletin-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .bulletin-item:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .bulletin-tag {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .bulletin-item a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* ==================== 共用區塊標頭與篩選列 ==================== */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .section-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.55rem, 2.5vw, 2rem);
+      color: var(--text-main);
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-top: 6px;
+      max-width: 620px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ==================== 1. 數位教室（四大科目卡片） ==================== */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .course-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .course-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .course-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+    }
+
+    .course-meta-right {
+      text-align: right;
+    }
+
+    .course-code {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .course-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--primary);
+    }
+
+    .course-card h3 {
+      font-size: 1.32rem;
+      margin-bottom: 4px;
+    }
+
+    .course-sub {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .course-summary {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    .course-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .course-open-btn {
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+
+    .course-open-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* ==================== 2. 實用套件 ==================== */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .tool-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-cat {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .tool-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .tool-status.ready {
+      background: #E6F4EA;
+      color: #1E6B3A;
+    }
+
+    .tool-status.dev {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tool-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .tool-desc {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    .tool-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tool-audience {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tool-launch {
+      padding: 7px 14px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.2s ease;
+    }
+
+    .tool-launch:hover {
+      background: var(--primary-hover);
+    }
+
+    .tool-launch.disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    /* ==================== 3. 生物筆記 ==================== */
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .note-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .note-cat {
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .note-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .note-summary {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .note-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .note-read-link {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ==================== 4. 博物圖鑑 ==================== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .gallery-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .gallery-thumb {
+      aspect-ratio: 4 / 3;
+      background: #E9EFEA;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .gallery-card:hover .gallery-thumb img {
+      transform: scale(1.04);
+    }
+
+    .gallery-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(34, 39, 36, 0.76);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery-body {
+      padding: 15px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .gallery-code {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .gallery-body h3 {
+      font-size: 1rem;
+    }
+
+    .gallery-sci {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    /* ==================== 5. 學生作品 ==================== */
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .work-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .work-thumb {
+      background: #ECEAE0;
+      height: 100%;
+      min-height: 170px;
+      overflow: hidden;
+    }
+
+    .work-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .work-content {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .work-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+    }
+
+    .work-course-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .work-year {
+      color: var(--text-muted);
+    }
+
+    .work-content h3 {
+      font-size: 1.06rem;
+      margin-bottom: 4px;
+    }
+
+    .work-summary {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .work-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .work-detail-link {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ==================== 6. 線上提問 ==================== */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .qa-info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .qa-office {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 14px 18px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-answer {
+      padding: 0 18px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+    }
+
+    .qa-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FCFBF8;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(45, 82, 65, 0.12);
+    }
+
+    textarea.form-control {
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    .qa-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(45, 82, 65, 0.2);
+    }
+
+    .qa-feedback.show {
+      display: block;
+    }
+
+    .qa-alt-form {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .qa-alt-form a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* ==================== 7. 關於老師 ==================== */
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 36px;
+      align-items: start;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .about-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .about-avatar {
+      width: 176px;
+      height: 176px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid var(--primary-soft);
+      background: #E8EFEA;
+    }
+
+    .about-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .about-name {
+      font-size: 1.35rem;
+      color: var(--text-main);
+    }
+
+    .about-role {
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .about-quote {
+      border-left: 3px solid var(--accent);
+      padding: 12px 18px;
+      background: #FCFBF8;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+
+    .about-bio p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .specialty-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+
+    .specialty-tag {
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ==================== 頁尾 ==================== */
+    footer {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+      background: var(--bg-paper);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .back-to-top {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .back-to-top:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ==================== 通用彈窗 Modal & 圖鑑燈箱 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(20, 26, 23, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      animation: modalFadeIn 0.2s ease;
+    }
+
+    .modal-box.dark {
+      background: #181D1A;
+      color: #F2F4F2;
+      max-width: 820px;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      background: inherit;
+      z-index: 2;
+    }
+
+    .modal-box.dark .modal-header {
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-box.dark .modal-close {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .resource-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #FCFBF8;
+    }
+
+    .resource-type {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .resource-item h4 {
+      font-size: 0.96rem;
+      margin-bottom: 3px;
+    }
+
+    .resource-item p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .article-body p {
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+      line-height: 1.85;
+      color: var(--text-main);
+    }
+
+    .lightbox-media {
+      background: #101412;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      max-height: 55vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-media img,
+    .lightbox-media svg {
+      max-height: 55vh;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .lightbox-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .lightbox-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.86rem;
+    }
+
+    .lightbox-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .teacher-comment-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* 輕量提示 Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-main);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== 響應式斷點設計 (RWD) ==================== */
+    @media (max-width: 1080px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .qa-grid,
+      .about-card {
+        grid-template-columns: 1fr;
+      }
+      .note-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .works-grid {
+        grid-template-columns: 1fr;
+      }
+      .about-card {
+        padding: 26px;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      section { padding: 56px 0; }
+      .hero { padding: 36px 0 48px; }
+      .container { padding: 0 18px; }
+      .brand-title { font-size: 0.95rem; }
+      .course-grid,
+      .tool-grid,
+      .note-grid,
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+      .work-card {
+        grid-template-columns: 1fr;
+      }
+      .work-thumb {
+        height: 170px;
+      }
+      .resource-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列（統一四字項目） -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon" aria-hidden="true">🌿</div>
+        <div class="brand-text">
+          <span class="brand-title" id="nav-brand-title">阿熊老師的環境生態研究室</span>
+          <span class="brand-sub mono" id="nav-brand-sub">Environmental Ecology Lab · EEL</span>
+        </div>
+      </a>
+
+      <nav aria-label="主導覽列">
+        <ul class="nav-links" id="desktop-nav">
+          <li><a href="#classroom">數位教室</a></li>
+          <li><a href="#tools">實用套件</a></li>
+          <li><a href="#notes">生物筆記</a></li>
+          <li><a href="#gallery">博物圖鑑</a></li>
+          <li><a href="#works">學生作品</a></li>
+          <li><a href="#qa">線上提問</a></li>
+          <li><a href="#about">關於老師</a></li>
+        </ul>
+      </nav>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="開啟選單" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <!-- 手機版導覽抽屜 -->
+  <div class="mobile-drawer" id="mobile-drawer">
+    <div class="mobile-drawer-grid">
+      <a href="#classroom">數位教室</a>
+      <a href="#tools">實用套件</a>
+      <a href="#notes">生物筆記</a>
+      <a href="#gallery">博物圖鑑</a>
+      <a href="#works">學生作品</a>
+      <a href="#qa">線上提問</a>
+      <a href="#about" style="grid-column: span 2;">關於老師</a>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- 首屏 Hero（方案 A） -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <div class="hero-badge mono" id="hero-badge">Environmental Ecology Lab · EEL</div>
+          <h1 id="hero-heading">阿熊老師的環境生態研究室</h1>
+          <p class="hero-intro" id="hero-intro"></p>
+          <div class="hero-actions">
+            <a href="#classroom" class="btn btn-primary" id="hero-cta-primary">進入數位教室</a>
+            <a href="#tools" class="btn btn-secondary" id="hero-cta-secondary">探索實用套件</a>
+          </div>
+          <div class="hero-pillars" id="hero-pillars"></div>
+        </div>
+
+        <div class="hero-right">
+          <div class="hero-visual-card">
+            <div class="hero-media" id="hero-media"></div>
+            <div class="hero-caption-bar">
+              <span class="hero-caption-text" id="hero-caption"></span>
+              <span class="hero-caption-code mono" id="hero-meta"></span>
+            </div>
+          </div>
+
+          <div class="bulletin-card">
+            <div class="bulletin-header">
+              <span>📌 研究室最新公告</span>
+              <span class="mono">LAB BULLETIN</span>
+            </div>
+            <div class="bulletin-list" id="bulletin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 數位教室 -->
+    <section id="classroom">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">01 · DIGITAL CLASSROOM</span>
+            <h2 class="section-title">數位教室</h2>
+            <p class="section-desc">點選任一門課程卡片，即可展開對應的講義、簡報、學習單與進度資源。</p>
+          </div>
+        </div>
+        <div class="course-grid" id="course-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. 實用套件 -->
+    <section id="tools" class="alt-bg">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">02 · INTERACTIVE TOOLS</span>
+            <h2 class="section-title">實用套件</h2>
+            <p class="section-desc">為課堂互動、標本製作與生態調查開發的輕量網頁小工具，免安裝即可開啟使用。</p>
+          </div>
+          <div class="filter-bar" id="tool-filters"></div>
+        </div>
+        <div class="tool-grid" id="tool-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. 生物筆記 -->
+    <section id="notes">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">03 · BIOLOGY NOTES</span>
+            <h2 class="section-title">生物筆記</h2>
+            <p class="section-desc">從校園生態觀察、科學新聞拆解到教學隨筆，給學生與所有好奇訪客的閱讀角落。</p>
+          </div>
+          <div class="filter-bar" id="note-filters"></div>
+        </div>
+        <div class="note-grid" id="note-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. 博物圖鑑 -->
+    <section id="gallery" class="alt-bg">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">04 · NATURAL HISTORY ATLAS</span>
+            <h2 class="section-title">博物圖鑑</h2>
+            <p class="section-desc">收錄田野生態觀察、臘葉與昆蟲標本典藏及顯微視界影像，點擊任一圖卡可放大檢視細節。</p>
+          </div>
+          <div class="filter-bar" id="gallery-filters"></div>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. 學生作品 -->
+    <section id="works">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">05 · STUDENT SHOWCASE</span>
+            <h2 class="section-title">學生作品</h2>
+            <p class="section-desc">精選同學在各門課程中的實作成果、標本典藏、專題海報與閱讀思辨作品（皆經去識別化或授權展示）。</p>
+          </div>
+          <div class="filter-bar" id="work-filters"></div>
+        </div>
+        <div class="works-grid" id="works-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. 線上提問 -->
+    <section id="qa" class="alt-bg">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">06 · ONLINE Q&A</span>
+            <h2 class="section-title">線上提問</h2>
+            <p class="section-desc">支援班上同學匿名發問，也歡迎校外訪客與老師交流討論。</p>
+          </div>
+        </div>
+
+        <div class="qa-grid">
+          <div>
+            <div class="qa-info-box">
+              <p id="qa-desc"></p>
+              <div class="qa-office" id="qa-office"></div>
+            </div>
+            <div class="faq-list" id="faq-list"></div>
+          </div>
+
+          <div class="qa-form-card">
+            <div class="mode-switch" role="tablist">
+              <button class="mode-btn active" data-mode="student" type="button">班上學生（可匿名）</button>
+              <button class="mode-btn" data-mode="visitor" type="button">校外訪客／交流</button>
+            </div>
+
+            <form id="qa-form">
+              <div class="form-group">
+                <label for="qa-topic">提問分類</label>
+                <select id="qa-topic" name="topic" class="form-control"></select>
+              </div>
+
+              <div class="form-group">
+                <label for="qa-name" id="qa-name-label">暱稱或座號（選填，留空即完全匿名）</label>
+                <input type="text" id="qa-name" name="name" class="form-control" placeholder="例如：高二小綠葉蟬 / 或留空" />
+              </div>
+
+              <div class="form-group" id="qa-email-group" style="display: none;">
+                <label for="qa-email">聯絡信箱（選填，如需個別回覆請填寫）</label>
+                <input type="email" id="qa-email" name="email" class="form-control" placeholder="name@example.com" />
+              </div>
+
+              <div class="form-group">
+                <label for="qa-message">想問的問題或交流內容 *</label>
+                <textarea id="qa-message" name="message" class="form-control" required placeholder="把卡關的觀念、標本問題或想分享的想法寫在這裡..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;" id="qa-submit-btn">送出提問</button>
+              <div class="qa-feedback" id="qa-feedback"></div>
+            </form>
+
+            <div class="qa-alt-form" id="qa-google-form-wrap" style="display: none;">
+              或直接前往 <a href="#" target="_blank" rel="noopener" id="qa-google-form-link">Google 表單填寫提問 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 關於老師 -->
+    <section id="about">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono">07 · ABOUT TEACHER</span>
+            <h2 class="section-title">關於老師</h2>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="about-left">
+            <div class="about-avatar" id="about-avatar"></div>
+            <div>
+              <h3 class="about-name" id="about-name"></h3>
+              <div class="about-role" id="about-role"></div>
+            </div>
+          </div>
+
+          <div class="about-right">
+            <blockquote class="about-quote" id="about-mission"></blockquote>
+            <div class="about-bio" id="about-bio"></div>
+            <div class="specialty-tags" id="about-specialties"></div>
+            <div class="social-row" id="about-socials"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer>
+    <div class="container footer-inner">
+      <div id="footer-copy">© 2026 阿熊老師的環境生態研究室 (Environmental Ecology Lab, EEL)</div>
+      <a href="#top" class="back-to-top">↑ 回到頂部</a>
+    </div>
+  </footer>
+
+  <!-- 通用內容彈窗（課程講義 / 生物筆記 / 學生作品） -->
+  <div class="modal-backdrop" id="content-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="mono" style="font-size: 0.76rem; color: var(--accent); font-weight: 600;" id="modal-eyebrow"></span>
+          <h3 id="modal-title" style="font-size: 1.3rem; margin-top: 2px;"></h3>
+        </div>
+        <button class="modal-close" data-close="content-modal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 圖鑑深色放大燈箱 -->
+  <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true">
+    <div class="modal-box dark">
+      <div class="modal-header">
+        <div>
+          <span class="mono" style="font-size: 0.76rem; color: #E2A96F;" id="lb-code"></span>
+          <h3 id="lb-title" style="font-size: 1.25rem; margin-top: 2px;"></h3>
+          <div id="lb-sci" style="font-style: italic; font-size: 0.88rem; color: #A8B5AD;"></div>
+        </div>
+        <button class="modal-close" data-close="lightbox-modal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="lightbox-media" id="lb-media"></div>
+        <div style="font-size: 0.82rem; color: #A8B5AD; margin-bottom: 8px;" id="lb-meta"></div>
+        <p style="font-size: 0.94rem; line-height: 1.75; color: #E5EAE6;" id="lb-desc"></p>
+        <div class="lightbox-nav">
+          <button class="lightbox-btn" id="lb-prev" type="button">← 上一張</button>
+          <button class="lightbox-btn" id="lb-next" type="button">下一張 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 載入外部資料檔 -->
+  <script src="data.js"></script>
+
+  <script>
+    /* ============================================================
+       內建博物插畫 SVG（當 data.js 的 image 留空或圖檔尚未上傳時顯示）
+       ============================================================ */
+    window.getFallbackSVG = function(type) {
+      const svgs = {
+        hero: `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="640" height="400" fill="#E6EFE9"/>
+          <g stroke="#2D5241" stroke-opacity="0.12" stroke-width="1">
+            <path d="M0 80 H640 M0 160 H640 M0 240 H640 M0 320 H640"/>
+            <path d="M128 0 V400 M256 0 V400 M384 0 V400 M512 0 V400"/>
+          </g>
+          <circle cx="480" cy="110" r="76" fill="#C27832" fill-opacity="0.12"/>
+          <g fill="none" stroke="#2D5241" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M190 350 C210 250 260 155 360 75" stroke-width="4"/>
+            <path d="M250 260 C190 245 155 205 160 160 C215 165 255 200 250 260 Z" fill="#437059" fill-opacity="0.22" stroke-width="2.5"/>
+            <path d="M286 205 C355 215 415 180 430 130 C370 120 315 150 286 205 Z" fill="#2D5241" fill-opacity="0.22" stroke-width="2.5"/>
+            <path d="M322 140 C275 115 260 75 275 45 C315 62 335 98 322 140 Z" fill="#5D8C73" fill-opacity="0.25" stroke-width="2.5"/>
+            <path d="M225 305 C280 318 335 295 360 255 C305 245 255 268 225 305 Z" fill="#2D5241" fill-opacity="0.16" stroke-width="2.5"/>
+          </g>
+          <rect x="425" y="290" width="175" height="72" rx="8" fill="#FCFBF8" stroke="#2D5241" stroke-opacity="0.35"/>
+          <text x="442" y="317" font-family="monospace" font-size="11" fill="#C27832" font-weight="bold">HERBARIUM · EEL</text>
+          <text x="442" y="338" font-family="sans-serif" font-size="12" fill="#222724">校園生態與標本檔案</text>
+          <text x="442" y="354" font-family="monospace" font-size="10" fill="#5A645E">FIELD SPECIMEN SHEET</text>
+        </svg>`,
+        plant: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="400" height="300" fill="#E8EFEA"/>
+          <g fill="none" stroke="#2D5241" stroke-width="2.5" stroke-linecap="round">
+            <path d="M200 265 V48"/>
+            <path d="M200 220 C140 210 115 175 125 145 C165 155 190 185 200 220 Z" fill="#2D5241" fill-opacity="0.18"/>
+            <path d="M200 190 C260 180 285 145 275 115 C235 125 210 155 200 190 Z" fill="#2D5241" fill-opacity="0.24"/>
+            <path d="M200 140 C150 130 135 100 145 75 C178 85 195 110 200 140 Z" fill="#4A7A62" fill-opacity="0.22"/>
+            <path d="M200 110 C245 102 260 76 250 56 C222 65 205 86 200 110 Z" fill="#4A7A62" fill-opacity="0.22"/>
+          </g>
+        </svg>`,
+        ecology: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="400" height="300" fill="#ECEEE4"/>
+          <circle cx="305" cy="78" r="34" fill="#C27832" fill-opacity="0.22"/>
+          <path d="M0 245 Q110 165 215 215 T400 190 V300 H0 Z" fill="#2D5241" fill-opacity="0.18"/>
+          <path d="M0 270 Q150 215 270 250 T400 230 V300 H0 Z" fill="#2D5241" fill-opacity="0.32"/>
+          <g stroke="#2D5241" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <path d="M115 230 V135"/>
+            <circle cx="115" cy="122" r="32" fill="#4A7A62" fill-opacity="0.25"/>
+            <path d="M168 238 V168"/>
+            <circle cx="168" cy="158" r="22" fill="#2D5241" fill-opacity="0.22"/>
+          </g>
+        </svg>`,
+        insect: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="400" height="300" fill="#F2EFE6"/>
+          <g stroke="#2D5241" stroke-width="2.2" fill="none" stroke-linecap="round">
+            <path d="M200 105 C140 50 75 75 95 145 C115 170 165 162 200 148" fill="#2D5241" fill-opacity="0.2"/>
+            <path d="M200 105 C260 50 325 75 305 145 C285 170 235 162 200 148" fill="#2D5241" fill-opacity="0.2"/>
+            <path d="M200 152 C145 162 115 215 155 235 C182 238 195 205 200 180" fill="#C27832" fill-opacity="0.24"/>
+            <path d="M200 152 C255 162 285 215 245 235 C218 238 205 205 200 180" fill="#C27832" fill-opacity="0.24"/>
+            <line x1="200" y1="92" x2="200" y2="215" stroke-width="5"/>
+            <path d="M200 94 Q182 65 168 62 M200 94 Q218 65 232 62"/>
+          </g>
+        </svg>`,
+        micro: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="400" height="300" fill="#E3ECE8"/>
+          <circle cx="200" cy="150" r="102" fill="#F7FAF8" stroke="#2D5241" stroke-width="3"/>
+          <g fill="#4A7A62" fill-opacity="0.25" stroke="#2D5241" stroke-width="2">
+            <ellipse cx="182" cy="150" rx="18" ry="38"/>
+            <ellipse cx="218" cy="150" rx="18" ry="38"/>
+          </g>
+          <ellipse cx="200" cy="150" rx="6" ry="22" fill="#2D5241"/>
+          <g fill="#C27832" fill-opacity="0.55">
+            <circle cx="176" cy="134" r="4"/><circle cx="178" cy="166" r="4"/>
+            <circle cx="224" cy="136" r="4"/><circle cx="222" cy="164" r="4"/>
+          </g>
+        </svg>`,
+        work: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="400" height="300" fill="#EFECE2"/>
+          <rect x="65" y="42" width="270" height="216" rx="12" fill="#FCFBF8" stroke="#2D5241" stroke-opacity="0.35" stroke-width="2"/>
+          <rect x="92" y="72" width="120" height="12" rx="6" fill="#2D5241" fill-opacity="0.7"/>
+          <rect x="92" y="96" width="210" height="8" rx="4" fill="#2D5241" fill-opacity="0.18"/>
+          <rect x="92" y="114" width="175" height="8" rx="4" fill="#2D5241" fill-opacity="0.18"/>
+          <rect x="92" y="145" width="42" height="78" rx="6" fill="#2D5241" fill-opacity="0.28"/>
+          <rect x="148" y="168" width="42" height="55" rx="6" fill="#C27832" fill-opacity="0.45"/>
+          <rect x="204" y="135" width="42" height="88" rx="6" fill="#2D5241" fill-opacity="0.55"/>
+          <rect x="260" y="156" width="42" height="67" rx="6" fill="#4A7A62" fill-opacity="0.4"/>
+        </svg>`,
+        avatar: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect width="240" height="240" fill="#E4EFE9"/>
+          <circle cx="80" cy="82" r="24" fill="#2D5241"/>
+          <circle cx="160" cy="82" r="24" fill="#2D5241"/>
+          <circle cx="80" cy="82" r="11" fill="#C27832" fill-opacity="0.65"/>
+          <circle cx="160" cy="82" r="11" fill="#C27832" fill-opacity="0.65"/>
+          <circle cx="120" cy="126" r="56" fill="#2D5241"/>
+          <ellipse cx="120" cy="142" rx="28" ry="22" fill="#F7F5F0"/>
+          <circle cx="100" cy="116" r="5.5" fill="#F7F5F0"/>
+          <circle cx="140" cy="116" r="5.5" fill="#F7F5F0"/>
+          <ellipse cx="120" cy="133" rx="8" ry="5.5" fill="#222724"/>
+          <path d="M111 146 Q120 154 129 146" fill="none" stroke="#222724" stroke-width="2.6" stroke-linecap="round"/>
+          <text x="120" y="214" text-anchor="middle" font-family="monospace" font-size="13" fill="#2D5241" font-weight="bold">EEL · BEAR LAB</text>
+        </svg>`
+      };
+      return svgs[type] || svgs.plant;
+    };
+
+    (function initApp() {
+      if (typeof SITE_DATA === "undefined") {
+        document.body.innerHTML = "<div style='padding:40px;text-align:center;'><h2>找不到 data.js 資料檔</h2><p>請確認 data.js 與 index.html 放在同一個資料夾中。</p></div>";
+        return;
+      }
+
+      const D = SITE_DATA;
+      let currentLightboxList = [];
+      let currentLightboxIndex = 0;
+      let currentQaMode = "student";
+
+      const escapeHtml = (str = "") =>
+        String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+      const renderMedia = (imgUrl, alt, svgType) => {
+        if (imgUrl && imgUrl.trim() !== "") {
+          return `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(alt)}" loading="lazy" onerror="this.parentElement.innerHTML = getFallbackSVG('${svgType}')">`;
+        }
+        return getFallbackSVG(svgType);
+      };
+
+      const showToast = (msg) => {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      };
+
+      /* ---------- 網站基本資訊與首屏 ---------- */
+      document.title = `${D.site.title} | ${D.site.englishTitle}`;
+      document.getElementById("nav-brand-title").textContent = D.site.title;
+      document.getElementById("nav-brand-sub").textContent = D.site.englishTitle;
+      document.getElementById("footer-copy").textContent = `© ${D.site.copyrightYear} ${D.site.title} (${D.site.englishTitle})`;
+
+      document.getElementById("hero-badge").textContent = D.hero.badge;
+      document.getElementById("hero-heading").textContent = D.hero.heading;
+      document.getElementById("hero-intro").textContent = D.hero.intro;
+      const cta1 = document.getElementById("hero-cta-primary");
+      const cta2 = document.getElementById("hero-cta-secondary");
+      cta1.textContent = D.hero.ctaPrimary.label;
+      cta1.href = D.hero.ctaPrimary.target;
+      cta2.textContent = D.hero.ctaSecondary.label;
+      cta2.href = D.hero.ctaSecondary.target;
+
+      document.getElementById("hero-pillars").innerHTML = D.courses
+        .map(c => `<a href="#classroom" class="pillar-chip">${c.icon} ${escapeHtml(c.title)}</a>`)
+        .join("");
+
+      document.getElementById("hero-media").innerHTML = renderMedia(D.hero.image, D.hero.imageCaption, "hero");
+      document.getElementById("hero-caption").textContent = D.hero.imageCaption;
+      document.getElementById("hero-meta").textContent = D.hero.specimenMeta;
+
+      document.getElementById("bulletin-list").innerHTML = D.hero.announcements.map(item => `
+        <div class="bulletin-item">
+          <span class="bulletin-tag">${escapeHtml(item.tag)}</span>
+          <div>
+            <a href="${escapeHtml(item.link || '#')}">${escapeHtml(item.text)}</a>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(item.date)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      /* ---------- 1. 數位教室 ---------- */
+      const courseGrid = document.getElementById("course-grid");
+      courseGrid.innerHTML = D.courses.map((c, idx) => `
+        <article class="course-card">
+          <div>
+            <div class="course-top">
+              <div class="course-icon" aria-hidden="true">${c.icon}</div>
+              <div class="course-meta-right">
+                <span class="course-code mono">${escapeHtml(c.code)}</span>
+                <span class="course-tag">${escapeHtml(c.tag)}</span>
+              </div>
+            </div>
+            <h3 style="margin-top:16px;">${escapeHtml(c.title)}</h3>
+            <div class="course-sub">${escapeHtml(c.subtitle)}</div>
+            <p class="course-summary">${escapeHtml(c.summary)}</p>
+          </div>
+          <div class="course-footer">
+            <span>共 ${c.resources.length} 項資源 · ${escapeHtml(c.updated)}</span>
+            <button class="course-open-btn" type="button" data-course-index="${idx}">開啟課程資源 →</button>
+          </div>
+        </article>
+      `).join("");
+
+      courseGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-course-index]");
+        if (!btn) return;
+        const c = D.courses[Number(btn.dataset.courseIndex)];
+        openContentModal(
+          `${c.code} · ${c.subtitle}`,
+          `${c.icon} ${c.title}`,
+          `<p style="color:var(--text-muted);margin-bottom:18px;font-size:0.93rem;">${escapeHtml(c.summary)}</p>
+           <div class="resource-list">
+             ${c.resources.map(r => {
+               const hasLink = r.url && r.url !== "#";
+               return `
+                 <div class="resource-item">
+                   <div>
+                     <span class="resource-type">${escapeHtml(r.type)}</span>
+                     <h4>${escapeHtml(r.title)}</h4>
+                     <p>${escapeHtml(r.desc)}</p>
+                   </div>
+                   <a href="${hasLink ? escapeHtml(r.url) : 'javascript:void(0)'}"
+                      ${hasLink ? 'target="_blank" rel="noopener"' : ''}
+                      class="btn ${hasLink ? 'btn-primary' : 'btn-ghost'} resource-link-btn"
+                      data-has-link="${hasLink}"
+                      style="padding:8px 14px;font-size:0.84rem;flex-shrink:0;">
+                     ${hasLink ? '開啟資源 ↗' : '待補連結'}
+                   </a>
+                 </div>`;
+             }).join("")}
+           </div>`
+        );
+      });
+
+      /* ---------- 2. 實用套件 ---------- */
+      const toolCategories = ["全部", ...new Set(D.tools.map(t => t.category))];
+      const renderTools = (cat = "全部") => {
+        const list = cat === "全部" ? D.tools : D.tools.filter(t => t.category === cat);
+        document.getElementById("tool-grid").innerHTML = list.map(t => {
+          const isReady = t.status !== "開發中";
+          const hasUrl = t.url && t.url !== "#";
+          return `
+            <article class="tool-card">
+              <div>
+                <div class="tool-badges">
+                  <span class="tool-cat">${escapeHtml(t.category)}</span>
+                  <span class="tool-status ${isReady ? 'ready' : 'dev'}">${escapeHtml(t.status)}</span>
+                </div>
+                <h3 style="margin-top:12px;">${escapeHtml(t.title)}</h3>
+                <p class="tool-desc">${escapeHtml(t.desc)}</p>
+              </div>
+              <div class="tool-footer">
+                <span class="tool-audience">${escapeHtml(t.audience)}</span>
+                ${hasUrl
+                  ? `<a href="${escapeHtml(t.url)}" target="_blank" rel="noopener" class="tool-launch">啟動工具 ↗</a>`
+                  : `<button type="button" class="tool-launch ${isReady ? '' : 'disabled'}" data-tool-pending="${escapeHtml(t.title)}">${isReady ? '預留入口' : '開發中'}</button>`
+                }
+              </div>
+            </article>
+          `;
+        }).join("");
+      };
+
+      setupFilterBar("tool-filters", toolCategories, renderTools);
+      renderTools();
+
+      document.getElementById("tool-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tool-pending]");
+        if (!btn) return;
+        showToast(`「${btn.dataset.toolPending}」尚未連結檔案，日後上傳至 tools/ 並在 data.js 填入路徑即可開啟！`);
+      });
+
+      /* ---------- 3. 生物筆記 ---------- */
+      const noteCategories = ["全部", ...new Set(D.notes.map(n => n.category))];
+      const renderNotes = (cat = "全部") => {
+        const list = cat === "全部" ? D.notes : D.notes.filter(n => n.category === cat);
+        document.getElementById("note-grid").innerHTML = list.map(n => `
+          <article class="note-card" data-note-id="${escapeHtml(n.id)}">
+            <div>
+              <div class="note-meta">
+                <span class="note-cat">${escapeHtml(n.category)}</span>
+                <span class="mono">${escapeHtml(n.date)}</span>
+              </div>
+              <h3>${escapeHtml(n.title)}</h3>
+              <p class="note-summary">${escapeHtml(n.summary)}</p>
+            </div>
+            <div class="note-footer">
+              <span>${escapeHtml(n.readTime)}</span>
+              <span class="note-read-link">${n.externalUrl ? '前往閱讀 ↗' : '閱讀全文 →'}</span>
+            </div>
+          </article>
+        `).join("");
+      };
+
+      setupFilterBar("note-filters", noteCategories, renderNotes);
+      renderNotes();
+
+      document.getElementById("note-grid").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-note-id]");
+        if (!card) return;
+        const note = D.notes.find(n => n.id === card.dataset.noteId);
+        if (!note) return;
+        if (note.externalUrl && note.externalUrl.trim() !== "") {
+          window.open(note.externalUrl, "_blank", "noopener");
+          return;
+        }
+        openContentModal(
+          `${note.category} · ${note.date} · ${note.readTime}`,
+          note.title,
+          `<div class="article-body">${note.content.map(p => `<p>${escapeHtml(p)}</p>`).join("")}</div>`
+        );
+      });
+
+      /* ---------- 4. 博物圖鑑 ---------- */
+      const galleryCategories = ["全部", ...new Set(D.gallery.map(g => g.category))];
+      const renderGallery = (cat = "全部") => {
+        currentLightboxList = cat === "全部" ? D.gallery : D.gallery.filter(g => g.category === cat);
+        document.getElementById("gallery-grid").innerHTML = currentLightboxList.map((g, idx) => `
+          <article class="gallery-card" data-gallery-idx="${idx}">
+            <div class="gallery-thumb">
+              ${renderMedia(g.image, g.title, g.svgType)}
+              <span class="gallery-badge">${escapeHtml(g.category)}</span>
+            </div>
+            <div class="gallery-body">
+              <div>
+                <div class="gallery-code mono">${escapeHtml(g.code)}</div>
+                <h3>${escapeHtml(g.title)}</h3>
+                <div class="gallery-sci">${escapeHtml(g.scientificName)}</div>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      };
+
+      setupFilterBar("gallery-filters", galleryCategories, renderGallery);
+      renderGallery();
+
+      document.getElementById("gallery-grid").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-gallery-idx]");
+        if (!card) return;
+        openLightbox(Number(card.dataset.galleryIdx));
+      });
+
+      function openLightbox(idx) {
+        if (!currentLightboxList.length) return;
+        currentLightboxIndex = (idx + currentLightboxList.length) % currentLightboxList.length;
+        const g = currentLightboxList[currentLightboxIndex];
+        document.getElementById("lb-code").textContent = `${g.code} · ${g.category}`;
+        document.getElementById("lb-title").textContent = g.title;
+        document.getElementById("lb-sci").textContent = g.scientificName;
+        document.getElementById("lb-media").innerHTML = renderMedia(g.image, g.title, g.svgType);
+        document.getElementById("lb-meta").textContent = g.meta;
+        document.getElementById("lb-desc").textContent = g.description;
+        openModal("lightbox-modal");
+      }
+
+      document.getElementById("lb-prev").addEventListener("click", () => openLightbox(currentLightboxIndex - 1));
+      document.getElementById("lb-next").addEventListener("click", () => openLightbox(currentLightboxIndex + 1));
+
+      /* ---------- 5. 學生作品 ---------- */
+      const workCategories = ["全部", ...D.courses.map(c => c.title)];
+      const renderWorks = (cat = "全部") => {
+        const list = cat === "全部" ? D.studentWorks : D.studentWorks.filter(w => w.course === cat);
+        const grid = document.getElementById("works-grid");
+        if (!list.length) {
+          grid.innerHTML = `<p style="color:var(--text-muted);">這個課程目前尚無展示作品，敬請期待同學們的新成果！</p>`;
+          return;
+        }
+        grid.innerHTML = list.map(w => `
+          <article class="work-card" data-work-id="${escapeHtml(w.id)}">
+            <div class="work-thumb">
+              ${renderMedia(w.image, w.title, w.svgType)}
+            </div>
+            <div class="work-content">
+              <div>
+                <div class="work-top-meta">
+                  <span class="work-course-tag">${escapeHtml(w.course)}</span>
+                  <span class="work-year">${escapeHtml(w.year)}</span>
+                </div>
+                <h3 style="margin-top:8px;">${escapeHtml(w.title)}</h3>
+                <p class="work-summary">${escapeHtml(w.summary)}</p>
+              </div>
+              <div class="work-footer">
+                <span>作者：${escapeHtml(w.author)}</span>
+                <span class="work-detail-link">查看詳情 →</span>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      };
+
+      setupFilterBar("work-filters", workCategories, renderWorks);
+      renderWorks();
+
+      document.getElementById("works-grid").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-work-id]");
+        if (!card) return;
+        const w = D.studentWorks.find(item => item.id === card.dataset.workId);
+        if (!w) return;
+        const hasLink = w.link && w.link !== "#";
+        openContentModal(
+          `${w.course} · ${w.year} · ${w.author}`,
+          w.title,
+          `<div style="border-radius:12px;overflow:hidden;max-height:260px;margin-bottom:18px;background:#ECEAE0;">
+             ${renderMedia(w.image, w.title, w.svgType)}
+           </div>
+           <p style="font-size:0.96rem;line-height:1.8;color:var(--text-main);">${escapeHtml(w.summary)}</p>
+           ${w.teacherComment ? `<div class="teacher-comment-box">${escapeHtml(w.teacherComment)}</div>` : ""}
+           ${hasLink ? `<div style="margin-top:20px;"><a href="${escapeHtml(w.link)}" target="_blank" rel="noopener" class="btn btn-primary">查看完整作品檔案 ↗</a></div>` : ""}`
+        );
+      });
+
+      /* ---------- 6. 線上提問 ---------- */
+      document.getElementById("qa-desc").textContent = D.qa.description;
+      document.getElementById("qa-office").textContent = D.qa.officeHours;
+      document.getElementById("faq-list").innerHTML = D.qa.faqs.map(f => `
+        <details class="faq-item">
+          <summary>${escapeHtml(f.q)}</summary>
+          <div class="faq-answer">${escapeHtml(f.a)}</div>
+        </details>
+      `).join("");
+
+      if (D.qa.googleFormUrl && D.qa.googleFormUrl.trim() !== "") {
+        document.getElementById("qa-google-form-wrap").style.display = "block";
+        document.getElementById("qa-google-form-link").href = D.qa.googleFormUrl;
+      }
+
+      const topicSelect = document.getElementById("qa-topic");
+      const nameLabel = document.getElementById("qa-name-label");
+      const nameInput = document.getElementById("qa-name");
+      const emailGroup = document.getElementById("qa-email-group");
+
+      const updateQaMode = (mode) => {
+        currentQaMode = mode;
+        document.querySelectorAll(".mode-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mode === mode);
+        });
+        const topics = mode === "student"
+          ? ["高中生物觀念", "標本學實作", "探究與實作專題", "閱讀思考表達", "講義連結／其他課務"]
+          : ["生態與科普交流", "實用套件使用回饋", "課程共備／教學合作", "其他留言"];
+        topicSelect.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        if (mode === "student") {
+          nameLabel.textContent = "暱稱或座號（選填，留空即完全匿名）";
+          nameInput.placeholder = "例如：高二小綠葉蟬 / 或留空";
+          emailGroup.style.display = "none";
+        } else {
+          nameLabel.textContent = "您的稱呼（選填）";
+          nameInput.placeholder = "例如：某某高中陳老師 / 路過的自然愛好者";
+          emailGroup.style.display = "block";
+        }
+      };
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => updateQaMode(btn.dataset.mode));
+      });
+      updateQaMode("student");
+
+      document.getElementById("qa-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const feedback = document.getElementById("qa-feedback");
+        const submitBtn = document.getElementById("qa-submit-btn");
+        const endpoint = D.qa.formspreeEndpoint && D.qa.formspreeEndpoint.trim();
+
+        const payload = {
+          identity: currentQaMode === "student" ? "班上學生" : "校外訪客",
+          topic: topicSelect.value,
+          name: nameInput.value.trim() || "匿名",
+          email: document.getElementById("qa-email").value.trim(),
+          message: document.getElementById("qa-message").value.trim()
+        };
+
+        if (endpoint) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "傳送中...";
+          try {
+            const res = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              feedback.textContent = "✅ 已成功送出給阿熊老師，謝謝你的提問與分享！";
+              feedback.classList.add("show");
+              e.target.reset();
+            } else {
+              throw new Error("submit failed");
+            }
+          } catch {
+            feedback.textContent = "⚠️ 傳送時發生網路錯誤，請稍後再試或改以 Email 聯絡老師。";
+            feedback.classList.add("show");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "送出提問";
+          }
+        } else {
+          feedback.textContent = "✅ 表單互動測試成功！（目前為示範模式，日後在 data.js 填入 Formspree 端點或 Google 表單網址即可正式收件。）";
+          feedback.classList.add("show");
+          e.target.reset();
+        }
+      });
+
+      /* ---------- 7. 關於老師 ---------- */
+      document.getElementById("about-avatar").innerHTML = renderMedia(D.about.avatar, D.about.name, "avatar");
+      document.getElementById("about-name").textContent = D.about.name;
+      document.getElementById("about-role").textContent = D.about.role;
+      document.getElementById("about-mission").textContent = D.about.labMission;
+      document.getElementById("about-bio").innerHTML = D.about.bio.map(p => `<p>${escapeHtml(p)}</p>`).join("");
+      document.getElementById("about-specialties").innerHTML = D.about.specialties
+        .map(s => `<span class="specialty-tag"># ${escapeHtml(s)}</span>`)
+        .join("");
+      document.getElementById("about-socials").innerHTML = D.about.socialLinks
+        .map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener" class="btn btn-ghost" style="padding:9px 16px;font-size:0.86rem;">${escapeHtml(l.label)} ↗</a>`)
+        .join("");
+
+      /* ---------- 共用工具：篩選列、彈窗、手機選單、捲動高亮 ---------- */
+      function setupFilterBar(containerId, items, onSelect) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = items.map((item, i) => `
+          <button type="button" class="filter-btn ${i === 0 ? 'active' : ''}" data-filter="${escapeHtml(item)}">${escapeHtml(item)}</button>
+        `).join("");
+        el.addEventListener("click", (e) => {
+          const btn = e.target.closest(".filter-btn");
+          if (!btn) return;
+          el.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          onSelect(btn.dataset.filter);
+        });
+      }
+
+      function openContentModal(eyebrow, title, bodyHtml) {
+        document.getElementById("modal-eyebrow").textContent = eyebrow;
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = bodyHtml;
+        openModal("content-modal");
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+        document.body.style.overflow = "";
+      }
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", closeAllModals);
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      document.getElementById("modal-body").addEventListener("click", (e) => {
+        const link = e.target.closest(".resource-link-btn");
+        if (link && link.dataset.hasLink === "false") {
+          showToast("這份資源還沒貼上連結，日後到 data.js 填入 Google Drive 或簡報網址即可開啟！");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllModals();
+      });
+
+      // 手機版選單開關
+      const menuToggle = document.getElementById("menu-toggle");
+      const mobileDrawer = document.getElementById("mobile-drawer");
+      menuToggle.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+      });
+      mobileDrawer.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+          menuToggle.textContent = "☰";
+        });
+      });
+
+      // 捲動自動標亮導覽列對應區塊
+      const navLinks = document.querySelectorAll("#desktop-nav a");
+      const sections = [...navLinks].map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`));
+          }
+        });
+      }, { rootMargin: "-35% 0px -55% 0px" });
+      sections.forEach(sec => observer.observe(sec));
+    })();
+  </script>
+</body>
+</html>
