@@ -307,8 +307,14 @@ const SITE_DATA = {
     officeHours: "課餘討論時間：每週三夜間（實驗室）｜線上留言通常 1-2 天內回覆",
     // 若想直接用 Google 表單收件，把表單網址貼在下方（留空則不顯示外連按鈕）
     googleFormUrl: "",
-    // 若想讓網頁內建表單直接寄信到你的信箱，可到 https://formspree.io 免費申請並貼上端點網址（如 "https://formspree.io/f/xxxxxxx"）
-    formspreeEndpoint: "",
+    // Formspree 端點：填上後表單即為「真的送出」模式；留空則為示範模式（不會寄信）
+    formspreeEndpoint: "https://formspree.io/f/mzerldrn",
+    // 表單送出失敗時顯示的備援聯絡方式（請改成你實際會收的信箱）
+    fallbackEmail: "your-email@example.com",
+    // 送出成功後顯示的訊息
+    successMessage: "已送出，我會盡快回覆",
+    // 自動帶入的信件主旨
+    emailSubject: "網站提問｜學生／校外訪客",
     faqs: [
       {
         q: "我是班上學生，提問一定要留名字嗎？",

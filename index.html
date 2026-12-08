@@ -1130,6 +1130,20 @@
       display: block;
     }
 
+    /* 送出失敗時的警示樣式（與成功訊息區隔，避免誤以為已送出） */
+    .qa-feedback.is-error {
+      background: #FDF0EC;
+      color: #9B3A22;
+      border-color: rgba(155, 58, 34, 0.28);
+    }
+
+    .qa-feedback a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     .qa-alt-form {
       margin-top: 14px;
       padding-top: 14px;
@@ -1508,6 +1522,86 @@
       }
     }
   </style>
+
+  <!-- ============================================================
+       SEO / 社群分享標籤
+       ============================================================ -->
+  <link rel="canonical" href="https://bearhive-bio.github.io/bearhive-bio/" />
+
+  <!-- Open Graph（Facebook、LINE、Messenger 分享預覽） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="阿熊老師的環境生態研究室 (EEL)" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:title" content="阿熊老師的環境生態研究室｜高中生物教學網站" />
+  <meta property="og:description" content="高中生物教師的教學網站：課程講義、標本學實作、探究與實作專題、互動教學工具、生物筆記與博物圖鑑。歡迎學生、家長與教學夥伴交流。" />
+  <meta property="og:url" content="https://bearhive-bio.github.io/bearhive-bio/" />
+  <meta property="og:image" content="https://bearhive-bio.github.io/bearhive-bio/images/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="阿熊老師的環境生態研究室 — 高中生物教學網站" />
+
+  <!-- Twitter / X 卡片 -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="阿熊老師的環境生態研究室｜高中生物教學網站" />
+  <meta name="twitter:description" content="高中生物教師的教學網站：課程講義、標本學實作、探究與實作專題、互動教學工具、生物筆記與博物圖鑑。" />
+  <meta name="twitter:image" content="https://bearhive-bio.github.io/bearhive-bio/images/og-cover.png" />
+  <meta name="twitter:image:alt" content="阿熊老師的環境生態研究室 — 高中生物教學網站" />
+
+  <!-- 其他 SEO 輔助 -->
+  <meta name="author" content="阿熊老師" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#2D5241" />
+
+  <!-- JSON-LD 結構化資料：Person + WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://bearhive-bio.github.io/bearhive-bio/#person",
+        "name": "阿熊老師",
+        "alternateName": "Bear Teacher",
+        "jobTitle": "高中生物教師",
+        "description": "高中生物教師，長期關注環境生態教育、博物標本保存與科學探究教學，主持「環境生態研究室 (EEL)」教學網站。",
+        "url": "https://bearhive-bio.github.io/bearhive-bio/",
+        "image": "https://bearhive-bio.github.io/bearhive-bio/images/og-cover.png",
+        "knowsAbout": [
+          "高中生物教學",
+          "環境生態與田野觀察",
+          "植物與昆蟲標本製作",
+          "探究與實作課程設計",
+          "科普閱讀與科學論證",
+          "互動教學工具開發"
+        ],
+        "knowsLanguage": "zh-Hant-TW",
+        "worksFor": {
+          "@type": "EducationalOrganization",
+          "name": "高級中等學校"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://bearhive-bio.github.io/bearhive-bio/#website",
+        "url": "https://bearhive-bio.github.io/bearhive-bio/",
+        "name": "阿熊老師的環境生態研究室 (EEL)",
+        "alternateName": "Environmental Ecology Lab",
+        "description": "高中生物教師的教學網站：課程講義、標本學實作、探究與實作專題、互動教學工具、生物筆記與博物圖鑑。",
+        "inLanguage": "zh-Hant-TW",
+        "publisher": { "@id": "https://bearhive-bio.github.io/bearhive-bio/#person" },
+        "about": { "@id": "https://bearhive-bio.github.io/bearhive-bio/#person" }
+      },
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://bearhive-bio.github.io/bearhive-bio/#lab",
+        "name": "阿熊老師的環境生態研究室 (EEL)",
+        "url": "https://bearhive-bio.github.io/bearhive-bio/",
+        "description": "整合高中生物、標本學、探究與實作、閱讀思考表達的數位教學空間。",
+        "founder": { "@id": "https://bearhive-bio.github.io/bearhive-bio/#person" }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -1687,6 +1781,10 @@
             </div>
 
             <form id="qa-form">
+              <!-- Formspree 內建 honeypot 防機器人欄位：真人看不到、不會填，機器人會填 -->
+              <input type="text" name="_gotcha" id="qa-gotcha" tabindex="-1" autocomplete="off"
+                     aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
+
               <div class="form-group">
                 <label for="qa-topic">提問分類</label>
                 <select id="qa-topic" name="topic" class="form-control"></select>
@@ -2245,42 +2343,78 @@
         const feedback = document.getElementById("qa-feedback");
         const submitBtn = document.getElementById("qa-submit-btn");
         const endpoint = D.qa.formspreeEndpoint && D.qa.formspreeEndpoint.trim();
+        const fallbackEmail = (D.qa.fallbackEmail || "").trim();
+        const successMessage = D.qa.successMessage || "已送出，我會盡快回覆";
+        const emailSubject = D.qa.emailSubject || "網站提問｜學生／校外訪客";
 
-        const payload = {
-          identity: currentQaMode === "student" ? "班上學生" : "校外訪客",
-          topic: topicSelect.value,
-          name: nameInput.value.trim() || "匿名",
-          email: document.getElementById("qa-email").value.trim(),
-          message: document.getElementById("qa-message").value.trim()
+        const identity = currentQaMode === "student" ? "班上學生" : "校外訪客";
+        const nameValue = nameInput.value.trim() || "匿名";
+        const emailValue = document.getElementById("qa-email").value.trim();
+        const messageValue = document.getElementById("qa-message").value.trim();
+
+        // 顯示訊息的共用函式（成功／失敗樣式分開）
+        const showFeedback = (html, isError) => {
+          feedback.innerHTML = html;
+          feedback.classList.add("show");
+          feedback.classList.toggle("is-error", !!isError);
         };
 
-        if (endpoint) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = "傳送中...";
-          try {
-            const res = await fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Accept": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              feedback.textContent = "✅ 已成功送出給阿熊老師，謝謝你的提問與分享！";
-              feedback.classList.add("show");
-              e.target.reset();
-            } else {
-              throw new Error("submit failed");
-            }
-          } catch {
-            feedback.textContent = "⚠️ 傳送時發生網路錯誤，請稍後再試或改以 Email 聯絡老師。";
-            feedback.classList.add("show");
-          } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "送出提問";
+        // 失敗時的備援提示：附上可直接點擊的 mailto 連結
+        const fallbackHtml = fallbackEmail
+          ? `，或直接寄信到 <a href="mailto:${escapeHtml(fallbackEmail)}?subject=${encodeURIComponent(emailSubject)}">${escapeHtml(fallbackEmail)}</a>`
+          : "，請稍後再試";
+
+        if (!endpoint) {
+          // 端點未設定：明確告知尚未啟用，不假裝成功
+          showFeedback("⚠️ 表單尚未啟用，目前無法送出。請直接以 Email 聯絡老師。", true);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "傳送中...";
+
+        // Formspree 專用欄位：_subject 設定信件主旨、_replyto 讓你可以直接回覆提問者
+        const payload = {
+          _subject: emailSubject,
+          identity: identity,
+          topic: topicSelect.value,
+          name: nameValue,
+          email: emailValue,
+          message: messageValue,
+          // Formspree 內建 honeypot：此欄位有值即判定為機器人並丟棄
+          _gotcha: (document.getElementById("qa-gotcha") || {}).value || ""
+        };
+        if (emailValue) payload._replyto = emailValue;
+
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (res.ok) {
+            showFeedback(`✅ ${escapeHtml(successMessage)}`, false);
+            e.target.reset();
+            // reset 後把模式切回預設，避免分類選單與欄位狀態錯亂
+            updateQaMode(currentQaMode);
+          } else {
+            // 讀取 Formspree 回傳的錯誤訊息，方便你判斷是額度用完還是欄位問題
+            let detail = "";
+            try {
+              const data = await res.json();
+              if (data && data.errors && data.errors.length) {
+                detail = data.errors.map(err => err.message).join("；");
+              }
+            } catch (_) { /* 回應非 JSON 時忽略 */ }
+            const reason = detail ? `（${escapeHtml(detail)}）` : "";
+            showFeedback(`⚠️ 送出失敗${reason}，請稍後再試${fallbackHtml}。`, true);
           }
-        } else {
-          feedback.textContent = "✅ 表單互動測試成功！（目前為示範模式，日後在 data.js 填入 Formspree 端點或 Google 表單網址即可正式收件。）";
-          feedback.classList.add("show");
-          e.target.reset();
+        } catch (err) {
+          showFeedback(`⚠️ 網路連線異常，訊息沒有送出，請稍後再試${fallbackHtml}。`, true);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "送出提問";
         }
       });
 
