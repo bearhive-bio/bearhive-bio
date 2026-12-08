@@ -310,7 +310,7 @@ const SITE_DATA = {
     // Formspree 端點：填上後表單即為「真的送出」模式；留空則為示範模式（不會寄信）
     formspreeEndpoint: "https://formspree.io/f/mzerldrn",
     // 表單送出失敗時顯示的備援聯絡方式（請改成你實際會收的信箱）
-    fallbackEmail: "your-email@example.com",
+    fallbackEmail: "wolfskinwang@gmail.com",
     // 送出成功後顯示的訊息
     successMessage: "已送出，我會盡快回覆",
     // 自動帶入的信件主旨
