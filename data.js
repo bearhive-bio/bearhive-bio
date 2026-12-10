@@ -128,7 +128,7 @@ const SITE_DATA = {
     {
       id: "tool-diversity",
       title: "生物多樣性指數計算器",
-      category: "生態調查",
+      category: "科學研究",
       status: "可直接使用",
       desc: "貼上樣區物種與個體數資料，即時計算物種豐富度、Shannon 與 Simpson 多樣性指數並繪製圖表。",
       audience: "高中生物／探究與實作適用",
@@ -137,7 +137,7 @@ const SITE_DATA = {
     {
       id: "tool-group",
       title: "課堂隨機分組與抽籤板",
-      category: "課堂互動",
+      category: "科學研究",
       status: "可直接使用",
       desc: "支援名單匯入、平均分組、不重複抽點與倒數計時器，專為實驗室分組討論與發表設計。",
       audience: "全科課堂通用",
