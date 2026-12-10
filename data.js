@@ -335,7 +335,7 @@ const SITE_DATA = {
   about: {
     name: "阿熊老師",
     role: "高中生物教師 · 環境生態研究室 (EEL) 主持人",
-    avatar: "images/avatar.jpg", // 日後可放入 "images/avatar.jpg"
+    avatar: "images/avatar.jpg",
     labMission: "我相信最好的自然科學教育，是讓學生重新對真實世界產生好奇心——走出課本框框，看見一片葉子、一隻昆蟲背後龐大而迷人的生態網絡。",
     bio: [
       "目前任教於高中生物科，長期關注環境生態教育、博物標本保存與科學探究教學。除了正課的高中生物外，也在校內開設「標本學」、「探究與實作」與「閱讀思考表達」等特色課程。",
