@@ -350,7 +350,7 @@ const SITE_DATA = {
       "互動教學工具開發"
     ],
     socialLinks: [
-      { label: "Email 聯絡老師", url: "mailto:your-email@example.com" },
+      { label: "Email 聯絡老師", url: "mailto:wolfskinwang@gmail.com" },
       { label: "GitHub 專案庫", url: "https://github.com/your-username" }
       // 可以隨時新增：{ label: "Instagram 生態紀錄", url: "https://instagram.com/..." }
     ]
