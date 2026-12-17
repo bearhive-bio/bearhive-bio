@@ -144,6 +144,15 @@ const SITE_DATA = {
       url: "#"
     },
     {
+      id: "tool-cfu",
+      title: "培養皿 CFU 菌落計數器",
+      category: "微生物實驗",
+      status: "可直接使用",
+      desc: "上傳或拖入培養皿照片，自動偵測菌落並計算 CFU/mL；可手動點擊增減、復原與清除，支援 50%–400% 縮放、雙指縮放與拖曳平移，適合稀釋塗盤實驗的結果判讀。",
+      audience: "高中生物／微生物實驗適用",
+      url: "tools/cfu-counter/index.html"
+    },
+    {
       id: "tool-cer",
       title: "CER 科學論證寫作引導卡",
       category: "閱讀表達",
