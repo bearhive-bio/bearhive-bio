@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><script data-tmly-media-guard="1">(function(){"use strict";
+var T=window.__tmly||(window.__tmly=(function(){
+var o={},n=String(window.name||"");
+if(n.slice(0,5)==="tmly:"){n.slice(5).split("&").forEach(function(kv){
+var i=kv.indexOf("=");if(i>0){o[kv.slice(0,i)]=kv.slice(i+1)}})}
+return o})());
+if(T.presentation!=="preview"){return}
+var K="tmly:media-muted:"+String(location.pathname).replace(/[^/]*$/,"");
+var muted=false;try{muted=localStorage.getItem(K)==="1"}catch(e){}
+var gestured=false;
+["pointerdown","mousedown","keydown","touchstart"].forEach(function(t){
+document.addEventListener(t,function(){gestured=true},{capture:true,passive:true})});
+function remember(m){muted=m;try{m?localStorage.setItem(K,"1"):localStorage.removeItem(K)}catch(e){}}
+function announcePaused(el){try{el.dispatchEvent(new Event("pause"))}catch(e){}}
+function harden(el){
+el.autoplay=false;el.removeAttribute("autoplay");
+if(el.getAttribute("preload")==="auto"){el.setAttribute("preload","none")}
+if(muted){el.muted=true}
+if(!gestured&&!el.paused){try{el.pause()}catch(e){}}}
+var play=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){
+if(!gestured){announcePaused(this);
+return Promise.reject(new DOMException("Artifact audio needs a user gesture","NotAllowedError"))}
+if(muted){remember(false);this.muted=false}
+return play.apply(this,arguments)};
+var acProtos=[];
+function guardAC(n){
+var N=window[n];if(!N||!N.prototype){return}
+if(acProtos.indexOf(N.prototype)<0){acProtos.push(N.prototype);
+var res=N.prototype.resume;
+if(typeof res==="function"){N.prototype.resume=function(){
+if(!gestured){return Promise.reject(new DOMException("Artifact audio needs a user gesture","NotAllowedError"))}
+if(muted){remember(false)}
+return res.apply(this,arguments)}}}
+var W=function(o){var c=arguments.length?new N(o):new N();
+if(!gestured){try{c.suspend()}catch(e){}}return c};
+W.prototype=N.prototype;try{window[n]=W}catch(e){}}
+guardAC("AudioContext");guardAC("webkitAudioContext");
+document.addEventListener("play",function(e){
+var el=e.target;if(el instanceof HTMLMediaElement&&!gestured){try{el.pause()}catch(err){}}},true);
+document.addEventListener("pause",function(e){
+if(e.target instanceof HTMLMediaElement&&gestured){remember(true)}},true);
+document.addEventListener("volumechange",function(e){
+var el=e.target;if(el instanceof HTMLMediaElement&&gestured){remember(el.muted||el.volume===0)}},true);
+function sweep(n){if(n&&n.querySelectorAll){var l=n.querySelectorAll("audio,video");
+for(var i=0;i<l.length;i++){harden(l[i])}}}
+new MutationObserver(function(rs){for(var i=0;i<rs.length;i++){var a=rs[i].addedNodes;
+for(var j=0;j<a.length;j++){var n=a[j];
+if(n instanceof HTMLMediaElement){harden(n)}else{sweep(n)}}}})
+.observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",function(){sweep(document)});
+sweep(document)})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>培養皿菌落計數器 ｜ CFU Counter</title>
+<meta name="description" content="在瀏覽器直接標記培養皿菌落、自動估算菌落數，並換算 CFU/mL。影像只在你的裝置處理，不會上傳。">
+<meta name="theme-color" content="#0E1416">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1416;
+    --panel:#161E21;
+    --panel2:#1D272B;
+    --line:#2A373C;
+    --text:#E8EDEA;
+    --muted:#93A5A0;
+    --teal:#2FBFA6;
+    --teal-dim:#1E7A6B;
+    --amber:#E0A458;
+    --red:#E06C5A;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+
+  /* ---------- header ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:18px 22px 16px;
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+    background:linear-gradient(180deg,#121A1D 0%,var(--ink) 100%);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .dish-icon{
+    width:38px;height:38px;flex:0 0 38px;
+    border-radius:50%;
+    border:2px solid var(--teal);
+    position:relative;
+    background:radial-gradient(circle at 35% 30%, rgba(47,191,166,.22), transparent 65%);
+  }
+  .dish-icon::before,.dish-icon::after{
+    content:"";position:absolute;border-radius:50%;background:var(--teal);
+  }
+  .dish-icon::before{width:5px;height:5px;left:9px;top:11px;opacity:.9;}
+  .dish-icon::after{width:4px;height:4px;right:10px;bottom:10px;opacity:.65;}
+  h1{
+    font-size:19px;margin:0;font-weight:700;letter-spacing:.01em;
+  }
+  .sub{font-size:12.5px;color:var(--muted);margin:2px 0 0;}
+  .privacy{
+    margin-left:auto;
+    font-size:12px;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 12px;
+    display:flex;align-items:center;gap:7px;
+    background:var(--panel);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex:0 0 6px;}
+
+  /* ---------- layout ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:340px minmax(0,1fr);
+    gap:0;
+    min-height:calc(100vh - 87px);
+  }
+  aside{
+    border-right:1px solid var(--line);
+    padding:18px;
+    display:flex;flex-direction:column;gap:16px;
+    background:var(--panel);
+    overflow-y:auto;
+    max-height:calc(100vh - 87px);
+  }
+  main{
+    padding:18px;
+    display:flex;flex-direction:column;gap:12px;
+    min-width:0;
+  }
+
+  .card{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+  }
+  .card h2{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+    color:var(--muted);
+    margin:0 0 11px;
+    font-weight:700;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    width:18px;height:18px;border-radius:4px;
+    background:var(--teal-dim);color:#fff;
+    font-size:10.5px;display:grid;place-items:center;
+    font-family:"JetBrains Mono",monospace;
+    flex:0 0 18px;
+  }
+
+  /* ---------- buttons ---------- */
+  button{
+    font-family:inherit;font-size:13.5px;
+    border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--text);
+    padding:9px 13px;
+    cursor:pointer;
+    transition:background .15s,border-color .15s,transform .06s;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  }
+  button:hover:not(:disabled){background:#243136;border-color:#3A4A50;}
+  button:active:not(:disabled){transform:translateY(1px);}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .btn-primary{
+    background:var(--teal);color:#06231E;border-color:var(--teal);font-weight:700;
+  }
+  .btn-primary:hover:not(:disabled){background:#3FD3B8;border-color:#3FD3B8;}
+  .btn-ghost{background:transparent;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-row > button{flex:1 1 auto;}
+
+  /* ---------- inputs ---------- */
+  label.field{display:block;margin-bottom:11px;}
+  label.field:last-child{margin-bottom:0;}
+  .field-label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12.5px;color:var(--muted);margin-bottom:5px;
+  }
+  .field-label b{color:var(--text);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:12.5px;}
+  input[type="number"],select{
+    width:100%;
+    background:var(--ink);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:7px;
+    padding:8px 10px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:13.5px;
+  }
+  input[type="number"]:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  input[type="range"]{
+    width:100%;-webkit-appearance:none;appearance:none;
+    height:4px;border-radius:2px;background:var(--line);outline:none;margin:6px 0 0;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--teal);cursor:pointer;border:2px solid var(--panel2);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;background:var(--teal);
+    cursor:pointer;border:2px solid var(--panel2);
+  }
+  input[type="range"]:focus-visible{outline:2px solid var(--teal);outline-offset:4px;}
+
+  .file-drop{
+    border:1.5px dashed var(--line);
+    border-radius:8px;
+    padding:16px 12px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s,background .15s;
+    display:block;
+  }
+  .file-drop:hover,.file-drop.drag{border-color:var(--teal);background:rgba(47,191,166,.06);}
+  .file-drop strong{display:block;font-size:13.5px;margin-bottom:2px;}
+  .file-drop span{font-size:11.5px;color:var(--muted);}
+  input[type="file"]{display:none;}
+
+  /* ---------- count display ---------- */
+  .count-box{
+    display:flex;align-items:baseline;gap:10px;
+    padding:10px 12px;
+    background:var(--ink);
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:11px;
+  }
+  .count-num{
+    font-family:"JetBrains Mono",monospace;
+    font-size:34px;font-weight:700;line-height:1;
+    color:var(--teal);
+    font-variant-numeric:tabular-nums;
+  }
+  .count-unit{font-size:12px;color:var(--muted);}
+
+  /* ---------- cfu ---------- */
+  .cfu-out{
+    background:var(--ink);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 12px;
+    margin-top:11px;
+  }
+  .cfu-label{font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;}
+  .cfu-val{
+    font-family:"JetBrains Mono",monospace;
+    font-size:21px;font-weight:700;color:var(--amber);
+    line-height:1.3;word-break:break-all;
+  }
+  .cfu-note{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5;}
+  .cfu-note.warn{color:var(--amber);}
+
+  /* ---------- stage ---------- */
+  .toolbar{
+    display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    padding:9px 11px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+  }
+  .toolbar .spacer{flex:1 1 auto;}
+  .toolbar button{padding:6px 11px;font-size:12.5px;}
+  .toggle{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--muted);cursor:pointer;
+    user-select:none;
+  }
+  .toggle input{accent-color:var(--teal);width:14px;height:14px;cursor:pointer;}
+
+  .stage{
+    flex:1 1 auto;
+    background:
+      repeating-conic-gradient(#121A1D 0% 25%, #0E1416 0% 50%) 50% / 22px 22px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:auto;
+    /* Column flex + `margin:auto` on the child centres the plate while it fits,
+       and collapses to 0 once it overflows — so a zoomed plate stays reachable
+       from its top-left corner instead of being clipped on both sides. */
+    display:flex;
+    flex-direction:column;
+    padding:16px;
+    /* A capped height keeps a zoomed plate inside the viewport: without it the
+       stage grows past 3000px at 400% and the page turns into one long scroll. */
+    height:calc(100vh - 224px);
+    min-height:340px;
+    position:relative;
+    /* pan-x pan-y lets the plate scroll but leaves two-finger gestures to us,
+       so our own pinch handler runs instead of the browser zooming the page. */
+    touch-action:pan-x pan-y;
+  }
+  .stage.drag{
+    outline:2px dashed var(--teal);
+    outline-offset:-7px;
+    background-color:rgba(47,191,166,.05);
+  }
+  /* Drag-to-pan: only offered once the plate is bigger than the stage, so the
+     grab cursor never promises a pan that cannot happen. */
+  .stage.can-pan{cursor:grab;}
+  /* The canvas covers the whole plate, so it has to carry the grab cursor too —
+     otherwise its crosshair wins and the pan is never advertised. */
+  .stage.can-pan #overlay{cursor:grab;}
+  .stage.panning,
+  .stage.panning *{cursor:grabbing !important;}
+  .stage.panning{user-select:none;}
+  .plate-wrap{
+    position:relative;
+    line-height:0;
+    width:100%;
+    margin:auto;
+    flex:0 0 auto;
+  }
+  #plate{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:6px;
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+  .zoom-wrap{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;color:var(--muted);
+  }
+  .zoom-wrap input[type="range"]{width:96px;margin:0;}
+  .zoom-val{
+    font-family:"JetBrains Mono",monospace;
+    color:var(--text);font-size:12px;
+    min-width:42px;text-align:right;
+    background:none;border:none;padding:2px 4px;border-radius:5px;
+    cursor:pointer;
+  }
+  .zoom-val:hover{background:#243136;}
+  .zoom-val:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  #overlay{
+    position:absolute;
+    inset:0;
+    cursor:crosshair;
+    /* `manipulation` includes pinch-zoom, which would let the browser zoom the
+       whole page and swallow our two-finger gesture. pan-x pan-y keeps taps and
+       scrolling but hands pinch to the script. */
+    touch-action:pan-x pan-y;
+  }
+  .empty-hint{
+    position:absolute;
+    inset:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:8px;
+    color:var(--muted);
+    font-size:13.5px;
+    text-align:center;
+    padding:24px;
+    pointer-events:none;
+  }
+  .empty-hint .big{font-size:15px;color:var(--text);font-weight:600;}
+  .empty-hint[hidden]{display:none;}
+  .plate-wrap[hidden]{display:none;}
+
+  .hint-bar{
+    font-size:12px;color:var(--muted);
+    display:flex;gap:14px;flex-wrap:wrap;
+    padding:0 2px;
+  }
+  .hint-bar kbd{
+    font-family:"JetBrains Mono",monospace;
+    background:var(--panel2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;font-size:11px;color:var(--text);
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+    background:var(--panel2);border:1px solid var(--teal);
+    color:var(--text);padding:10px 18px;border-radius:999px;
+    font-size:13px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:50;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;min-height:0;}
+    aside{
+      border-right:none;border-bottom:1px solid var(--line);
+      max-height:none;overflow:visible;
+      order:2;
+    }
+    main{order:1;padding:14px;}
+    /* On a phone the page scrolls anyway, but an uncapped stage grows past
+       1300px at 400% and buries the controls — cap it so a zoomed plate scrolls
+       inside its own frame instead. */
+    .stage{height:55vh;min-height:260px;padding:10px;}
+    .privacy{margin-left:0;width:100%;justify-content:center;}
+    header{padding:14px 16px;}
+    h1{font-size:17px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="dish-icon" aria-hidden="true"></div>
+    <div>
+      <h1>培養皿菌落計數器</h1>
+      <p class="sub">點擊標記菌落 · 自動估算 · 換算 CFU/mL</p>
+    </div>
+  </div>
+  <div class="privacy"><span class="dot"></span>影像只在你的瀏覽器處理，不會上傳</div>
+</header>
+
+<div class="app">
+  <aside>
+
+    <div class="card">
+      <h2><span class="num">1</span>載入培養皿影像</h2>
+      <label class="file-drop" id="dropZone">
+        <strong>點此選擇照片</strong>
+        <span>或把圖片拖到這裡（拖到右側畫面也可以）· JPG / PNG</span>
+        <input type="file" id="fileInput" accept="image/*">
+      </label>
+      <div class="btn-row" style="margin-top:9px;">
+        <button type="button" id="sampleBtn" class="btn-ghost">使用範例影像</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>菌落計數</h2>
+      <div class="count-box">
+        <span class="count-num" id="countNum">0</span>
+        <span class="count-unit">個菌落</span>
+      </div>
+
+      <label class="field">
+        <span class="field-label">標記圈大小 <b id="sizeVal">14</b></span>
+        <input type="range" id="sizeRange" min="6" max="34" value="14" step="1">
+      </label>
+
+      <div class="btn-row" style="margin-bottom:11px;">
+        <button type="button" id="undoBtn" disabled>復原</button>
+        <button type="button" id="clearBtn" disabled>全部清除</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">自動偵測靈敏度 <b id="sensVal">50</b></span>
+        <input type="range" id="sensRange" min="1" max="100" value="50" step="1">
+      </label>
+      <button type="button" id="detectBtn" class="btn-primary" style="width:100%;" disabled>自動偵測菌落</button>
+      <p class="cfu-note" style="margin-top:8px;">自動偵測適合背景乾淨、菌落對比明顯的照片。偵測後可手動增減，結果會覆蓋目前標記。</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span>CFU 換算</h2>
+      <label class="field">
+        <span class="field-label">稀釋倍數</span>
+        <select id="dilSelect">
+          <option value="1">未稀釋（10⁰）</option>
+          <option value="10">10⁻¹</option>
+          <option value="100">10⁻²</option>
+          <option value="1000" selected>10⁻³</option>
+          <option value="10000">10⁻⁴</option>
+          <option value="100000">10⁻⁵</option>
+          <option value="1000000">10⁻⁶</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">塗佈體積（mL）</span>
+        <input type="number" id="volInput" value="0.1" min="0.001" max="10" step="0.01">
+      </label>
+      <div class="cfu-out">
+        <div class="cfu-label">菌液濃度</div>
+        <div class="cfu-val" id="cfuVal">—</div>
+        <div class="cfu-note" id="cfuNote">填入塗佈體積後自動計算</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span>匯出結果</h2>
+      <div class="btn-row">
+        <button type="button" id="pngBtn" disabled>下載標註圖</button>
+        <button type="button" id="csvBtn" disabled>下載座標 CSV</button>
+      </div>
+      <button type="button" id="copyBtn" class="btn-ghost" style="width:100%;margin-top:8px;" disabled>複製計數摘要</button>
+    </div>
+
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <label class="toggle"><input type="checkbox" id="numToggle" checked>顯示編號</label>
+      <label class="toggle"><input type="checkbox" id="gridToggle">格線</label>
+      <span class="spacer"></span>
+      <span class="zoom-wrap">
+        <label for="zoomRange">縮放</label>
+        <input type="range" id="zoomRange" min="50" max="400" value="100" step="10"
+               aria-label="圖片縮放比例" aria-valuetext="100%">
+        <button type="button" class="zoom-val" id="zoomVal" title="點一下回到 100%">100%</button>
+      </span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="plate-wrap" id="plateWrap" hidden>
+        <img id="plate" alt="培養皿影像">
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="empty-hint" id="emptyHint">
+        <div class="big">還沒有影像</div>
+        <div>把培養皿照片拖到這個框裡，或從左側選擇檔案、按「使用範例影像」</div>
+      </div>
+    </div>
+
+    <div class="hint-bar">
+      <span><kbd>點擊</kbd> 新增菌落</span>
+      <span><kbd>Shift</kbd>+<kbd>點擊</kbd> 或 <kbd>右鍵</kbd> 刪除最近的一顆</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原</span>
+      <span><kbd>拖曳</kbd> 平移畫面（放大後）</span>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(s){ return document.querySelector(s); };
+
+  var stage     = $("#stage");
+  var wrap      = $("#plateWrap");
+  var img       = $("#plate");
+  var canvas    = $("#overlay");
+  var ctx       = canvas.getContext("2d");
+  var emptyHint = $("#emptyHint");
+
+  var naturalW = 0, naturalH = 0;
+  var markers  = [];
+  var history  = [];
+  var markerSize = 14;
+  var showNumbers = true;
+  var gridOn = false;
+  var zoom = 1;
+  var hasImage = false;
+
+  /* ---------------- helpers ---------------- */
+  function lerp(a,b,t){ return a + (b-a)*t; }
+
+  function toast(msg){
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+
+  function superscript(n){
+    var map = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+    return String(n).split("").map(function(c){ return map[c] || c; }).join("");
+  }
+
+  function fmtSci(v){
+    if(!isFinite(v) || v <= 0) return "—";
+    // Keep meaningful digits for small values: 0.72 must never print as "1".
+    if(v >= 100000 || v < 0.01){
+      var exp = Math.floor(Math.log10(v));
+      var mant = v / Math.pow(10, exp);
+      return mant.toFixed(2) + " × 10" + superscript(exp);
+    }
+    if(v >= 100)  return v.toFixed(0);
+    if(v >= 10)   return v.toFixed(1);
+    if(v >= 1)    return v.toFixed(2);
+    return v.toFixed(3);
+  }
+
+  /* ---------------- image loading ---------------- */
+  function loadImage(src){
+    var probe = new Image();
+    probe.onload = function(){
+      naturalW = probe.naturalWidth;
+      naturalH = probe.naturalHeight;
+      markers = [];
+      history = [];
+      hasImage = true;
+      img.src = src;
+      wrap.hidden = false;
+      emptyHint.hidden = true;
+      $("#undoBtn").disabled = true;
+      $("#clearBtn").disabled = true;
+      $("#pngBtn").disabled = false;
+      $("#csvBtn").disabled = false;
+      $("#copyBtn").disabled = false;
+      $("#detectBtn").disabled = false;
+      applyZoom(100);
+      // wait for layout of the img
+      requestAnimationFrame(function(){
+        resizeCanvas();
+        updateCount();
+      });
+    };
+    probe.onerror = function(){
+      toast("影像載入失敗，請換一張試試");
+    };
+    probe.src = src;
+  }
+
+  function resizeCanvas(){
+    if(!hasImage) return;
+    var rect = wrap.getBoundingClientRect();
+    if(rect.width < 1) return;
+    var dpr = window.devicePixelRatio || 1;
+    canvas.style.width  = rect.width + "px";
+    canvas.style.height = rect.height + "px";
+    canvas.width  = Math.round(rect.width  * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    draw();
+  }
+
+  /* ---------------- drawing ---------------- */
+  function draw(){
+    if(!hasImage) return;
+    var dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var w = canvas.width / dpr;
+    var h = canvas.height / dpr;
+    ctx.clearRect(0, 0, w, h);
+
+    if(gridOn){
+      ctx.strokeStyle = "rgba(47,191,166,0.22)";
+      ctx.lineWidth = 1;
+      for(var i = 1; i < 10; i++){
+        var gx = w * i / 10, gy = h * i / 10;
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+    }
+
+    var sx = w / naturalW;
+    var sy = h / naturalH;
+    var showNum = showNumbers && markers.length <= 80;
+
+    for(var k = 0; k < markers.length; k++){
+      var m = markers[k];
+      var x = m.x * sx;
+      var y = m.y * sy;
+
+      ctx.beginPath();
+      ctx.arc(x, y, markerSize, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(47,191,166,0.95)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#2FBFA6";
+      ctx.fill();
+
+      if(showNum){
+        var label = String(k + 1);
+        ctx.font = "700 10px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(6,20,18,0.85)";
+        ctx.strokeText(label, x, y - markerSize - 7);
+        ctx.fillStyle = "#E8EDEA";
+        ctx.fillText(label, x, y - markerSize - 7);
+      }
+    }
+  }
+
+  /* ---------------- marker ops ---------------- */
+  function pushHistory(){
+    history.push(markers.map(function(m){ return {x:m.x, y:m.y}; }));
+    if(history.length > 60) history.shift();
+    $("#undoBtn").disabled = false;
+  }
+
+  function updateCount(){
+    $("#countNum").textContent = markers.length;
+    $("#clearBtn").disabled = markers.length === 0;
+    updateCFU();
+  }
+
+  function canvasPoint(evt){
+    var r = canvas.getBoundingClientRect();
+    return {
+      x: (evt.clientX - r.left) / r.width  * naturalW,
+      y: (evt.clientY - r.top)  / r.height * naturalH
+    };
+  }
+
+  function removeNear(px, py){
+    if(!markers.length) return;
+    var r = canvas.getBoundingClientRect();
+    var scale = naturalW / r.width;
+    var threshold = Math.max(markerSize * 1.6 * scale, naturalW * 0.012);
+    var best = -1, bestD = Infinity;
+    for(var i = 0; i < markers.length; i++){
+      var dx = markers[i].x - px, dy = markers[i].y - py;
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if(d < bestD){ bestD = d; best = i; }
+    }
+    if(best >= 0 && bestD <= threshold){
+      pushHistory();
+      markers.splice(best, 1);
+      draw();
+      updateCount();
+    }
+  }
+
+  canvas.addEventListener("click", function(e){
+    if(!hasImage) return;
+    // A drag that panned the plate ends with a click on the canvas; that click
+    // must not also drop a colony.
+    if(Date.now() - panEndedAt < 250) return;
+    var p = canvasPoint(e);
+    if(e.shiftKey){ removeNear(p.x, p.y); return; }
+    pushHistory();
+    markers.push({x: p.x, y: p.y});
+    draw();
+    updateCount();
+  });
+
+  canvas.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+    if(!hasImage) return;
+    var p = canvasPoint(e);
+    removeNear(p.x, p.y);
+  });
+
+  /* ---------------- auto detect ---------------- */
+  function autoDetect(sensitivity){
+    var maxW = 700;
+    var scale = Math.min(1, maxW / naturalW);
+    var w = Math.max(1, Math.round(naturalW * scale));
+    var h = Math.max(1, Math.round(naturalH * scale));
+
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var cx = c.getContext("2d", {willReadFrequently: true});
+    cx.drawImage(img, 0, 0, w, h);
+
+    var data;
+    try{
+      data = cx.getImageData(0, 0, w, h).data;
+    }catch(err){
+      toast("無法讀取影像像素，請改用本機檔案");
+      return [];
+    }
+
+    var total = w * h;
+    var gray = new Uint8Array(total);
+    var hist = new Array(256).fill(0);
+    for(var i = 0; i < total; i++){
+      var r = data[i*4], g = data[i*4+1], b = data[i*4+2];
+      var v = (0.299*r + 0.587*g + 0.114*b) | 0;
+      gray[i] = v;
+      hist[v]++;
+    }
+
+    // ---- 1) locate the dish: largest bright connected region ----
+    var sumAll = 0;
+    for(var t = 0; t < 256; t++) sumAll += t * hist[t];
+    var sumB = 0, wB = 0, maxVar = 0, otsu = 128;
+    for(var t2 = 0; t2 < 256; t2++){
+      wB += hist[t2];
+      if(wB === 0) continue;
+      var wF = total - wB;
+      if(wF === 0) break;
+      sumB += t2 * hist[t2];
+      var mB = sumB / wB;
+      var mF = (sumAll - sumB) / wF;
+      var between = wB * wF * (mB - mF) * (mB - mF);
+      if(between > maxVar){ maxVar = between; otsu = t2; }
+    }
+
+    var dishMask = new Uint8Array(total);
+    var seenD = new Uint8Array(total);
+    var stD = [];
+    var bestArea = 0, bestCx = w / 2, bestCy = h / 2, bestR = Math.min(w, h) * 0.45;
+
+    for(var pd = 0; pd < total; pd++){
+      if(seenD[pd] || gray[pd] <= otsu) continue;
+      var aD = 0, sxD = 0, syD = 0;
+      stD.length = 0; stD.push(pd); seenD[pd] = 1;
+      while(stD.length){
+        var pp = stD.pop();
+        var px = pp % w, py = (pp / w) | 0;
+        aD++; sxD += px; syD += py;
+        if(px > 0){ var d1 = pp - 1; if(!seenD[d1] && gray[d1] > otsu){ seenD[d1] = 1; stD.push(d1); } }
+        if(px < w-1){ var d2 = pp + 1; if(!seenD[d2] && gray[d2] > otsu){ seenD[d2] = 1; stD.push(d2); } }
+        if(py > 0){ var d3 = pp - w; if(!seenD[d3] && gray[d3] > otsu){ seenD[d3] = 1; stD.push(d3); } }
+        if(py < h-1){ var d4 = pp + w; if(!seenD[d4] && gray[d4] > otsu){ seenD[d4] = 1; stD.push(d4); } }
+      }
+      if(aD > bestArea){
+        bestArea = aD;
+        bestCx = sxD / aD;
+        bestCy = syD / aD;
+        bestR = Math.sqrt(aD / Math.PI);
+      }
+    }
+
+    // if the "dish" covers almost everything, treat the whole frame as the dish
+    var dishR = bestR;
+    if(bestArea > total * 0.9){ dishR = Math.min(w, h) * 0.5; bestCx = w / 2; bestCy = h / 2; }
+    var innerR = dishR * 0.96;
+
+    for(var ym = 0; ym < h; ym++){
+      var dyM = ym - bestCy;
+      for(var xm = 0; xm < w; xm++){
+        var dxM = xm - bestCx;
+        if(dxM * dxM + dyM * dyM <= innerR * innerR) dishMask[ym * w + xm] = 1;
+      }
+    }
+
+    // ---- 2) Otsu re-computed on DISH pixels only ----
+    // The dark surround outside the dish drags a whole-image threshold far off
+    // (measured 90 vs the true 148 on a typical plate), which hides every colony.
+    var histDish = new Array(256).fill(0);
+    var dishN = 0;
+    for(var hd = 0; hd < total; hd++){
+      if(!dishMask[hd]) continue;
+      histDish[gray[hd]]++;
+      dishN++;
+    }
+    if(dishN < total * 0.05){
+      // dish detection failed -> fall back to the whole frame
+      for(var hd2 = 0; hd2 < total; hd2++) dishMask[hd2] = 1;
+      for(var hd3 = 0; hd3 < 256; hd3++) histDish[hd3] = hist[hd3];
+      dishN = total;
+    }
+
+    var sumD = 0;
+    for(var td = 0; td < 256; td++) sumD += td * histDish[td];
+    var sumBd = 0, wBd = 0, maxVd = 0, otsuDish = 128;
+    for(var td2 = 0; td2 < 256; td2++){
+      wBd += histDish[td2];
+      if(wBd === 0) continue;
+      var wFd = dishN - wBd;
+      if(wFd === 0) break;
+      sumBd += td2 * histDish[td2];
+      var mBd = sumBd / wBd;
+      var mFd = (sumD - sumBd) / wFd;
+      var betD = wBd * wFd * (mBd - mFd) * (mBd - mFd);
+      if(betD > maxVd){ maxVd = betD; otsuDish = td2; }
+    }
+
+    // sensitivity 0.5 -> threshold at the measured optimum (-10 below Otsu)
+    var offset = -10 + (sensitivity - 0.5) * 44;
+    var thrDish = Math.min(253, Math.max(4, Math.round(otsuDish + offset)));
+
+    var minArea = Math.round(lerp(80, 15, sensitivity));
+    var maxArea = Math.round(total * 0.015);
+
+    function detectPolarity(bright){
+      var mask = new Uint8Array(total);
+      var fg = 0;
+      for(var i2 = 0; i2 < total; i2++){
+        if(!dishMask[i2]) continue;
+        var hit = bright ? (gray[i2] >= thrDish) : (gray[i2] <= thrDish);
+        if(hit){ mask[i2] = 1; fg++; }
+      }
+      // morphological opening (3x3) removes speckle noise
+      var er = new Uint8Array(total);
+      for(var y3 = 0; y3 < h; y3++){
+        for(var x3 = 0; x3 < w; x3++){
+          var idx = y3 * w + x3;
+          if(!mask[idx]) continue;
+          var ok = 1;
+          for(var dy = -1; dy <= 1 && ok; dy++){
+            var ny = y3 + dy;
+            if(ny < 0 || ny >= h){ ok = 0; break; }
+            for(var dx = -1; dx <= 1; dx++){
+              var nx = x3 + dx;
+              if(nx < 0 || nx >= w || !mask[ny * w + nx]){ ok = 0; break; }
+            }
+          }
+          er[idx] = ok;
+        }
+      }
+      var op = new Uint8Array(total);
+      for(var y4 = 0; y4 < h; y4++){
+        for(var x4 = 0; x4 < w; x4++){
+          var idx2 = y4 * w + x4;
+          if(er[idx2]){ op[idx2] = 1; continue; }
+          var any = 0;
+          for(var dy2 = -1; dy2 <= 1 && !any; dy2++){
+            var ny2 = y4 + dy2;
+            if(ny2 < 0 || ny2 >= h) continue;
+            for(var dx2 = -1; dx2 <= 1; dx2++){
+              var nx2 = x4 + dx2;
+              if(nx2 < 0 || nx2 >= w) continue;
+              if(er[ny2 * w + nx2]){ any = 1; break; }
+            }
+          }
+          op[idx2] = any;
+        }
+      }
+
+      var seen2 = new Uint8Array(total);
+      var st = [];
+      var res = [];
+      for(var p0 = 0; p0 < total; p0++){
+        if(seen2[p0] || !op[p0]) continue;
+        var area = 0, sumX = 0, sumY = 0;
+        var minx = 1e9, maxx = -1, miny = 1e9, maxy = -1;
+        st.length = 0; st.push(p0); seen2[p0] = 1;
+        while(st.length){
+          var p = st.pop();
+          var x = p % w, y = (p / w) | 0;
+          area++; sumX += x; sumY += y;
+          if(x < minx) minx = x; if(x > maxx) maxx = x;
+          if(y < miny) miny = y; if(y > maxy) maxy = y;
+          if(x > 0){ var q1 = p - 1; if(!seen2[q1] && op[q1]){ seen2[q1] = 1; st.push(q1); } }
+          if(x < w-1){ var q2 = p + 1; if(!seen2[q2] && op[q2]){ seen2[q2] = 1; st.push(q2); } }
+          if(y > 0){ var q3 = p - w; if(!seen2[q3] && op[q3]){ seen2[q3] = 1; st.push(q3); } }
+          if(y < h-1){ var q4 = p + w; if(!seen2[q4] && op[q4]){ seen2[q4] = 1; st.push(q4); } }
+        }
+        if(area < minArea || area > maxArea) continue;
+        var bw = maxx - minx + 1, bh = maxy - miny + 1;
+        var ar = bw / bh;
+        if(ar < 0.4 || ar > 2.5) continue;
+        var fill = area / (bw * bh);
+        if(fill < 0.3) continue;
+        res.push({ x: (sumX / area) / scale, y: (sumY / area) / scale });
+      }
+      return { pts: res, fg: fg };
+    }
+
+    // Colonies are the MINORITY class on a countable plate, so pick whichever
+    // polarity covers less of the dish.
+    var darkRes = detectPolarity(false);
+    var brightRes = detectPolarity(true);
+    var out;
+    if(!darkRes.pts.length && !brightRes.pts.length) out = [];
+    else if(!darkRes.pts.length) out = brightRes.pts;
+    else if(!brightRes.pts.length) out = darkRes.pts;
+    else out = darkRes.fg <= brightRes.fg ? darkRes.pts : brightRes.pts;
+    return out;
+  }
+
+  /* ---------------- CFU ---------------- */
+  function updateCFU(){
+    var n = markers.length;
+    var vol = parseFloat($("#volInput").value);
+    var dil = parseFloat($("#dilSelect").value) || 1;
+    var out = $("#cfuVal");
+    var note = $("#cfuNote");
+
+    if(!isFinite(vol) || vol <= 0){
+      out.textContent = "—";
+      note.textContent = "填入塗佈體積後自動計算";
+      note.classList.remove("warn");
+      return;
+    }
+
+    var cfu = n / (vol * dil);
+    out.textContent = fmtSci(cfu) + " CFU/mL";
+
+    if(n === 0){
+      note.textContent = "尚未標記菌落";
+      note.classList.remove("warn");
+    }else if(n < 30){
+      note.textContent = "菌落數少於 30，統計誤差較大，建議改用較低稀釋倍數重做";
+      note.classList.add("warn");
+    }else if(n > 300){
+      note.textContent = "菌落數超過 300，菌落可能重疊，建議改用較高稀釋倍數重做";
+      note.classList.add("warn");
+    }else{
+      note.textContent = "菌落數在 30–300 的有效計數範圍內，結果可信度較高";
+      note.classList.remove("warn");
+    }
+  }
+
+  /* ---------------- export ---------------- */
+  function download(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function exportPNG(){
+    if(!hasImage) return;
+    var c = document.createElement("canvas");
+    c.width = naturalW;
+    c.height = naturalH;
+    var x = c.getContext("2d");
+    x.drawImage(img, 0, 0, naturalW, naturalH);
+
+    var rect = wrap.getBoundingClientRect();
+    var scale = naturalW / Math.max(rect.width, 1);
+    var r = markerSize * scale;
+    var showNum = showNumbers && markers.length <= 80;
+
+    for(var i = 0; i < markers.length; i++){
+      var m = markers[i];
+      x.beginPath();
+      x.arc(m.x, m.y, r, 0, Math.PI * 2);
+      x.strokeStyle = "rgba(47,191,166,0.95)";
+      x.lineWidth = Math.max(2, r * 0.16);
+      x.stroke();
+
+      x.beginPath();
+      x.arc(m.x, m.y, Math.max(1.5, r * 0.13), 0, Math.PI * 2);
+      x.fillStyle = "#2FBFA6";
+      x.fill();
+
+      if(showNum){
+        var fs = Math.max(11, r * 0.85);
+        x.font = "700 " + fs + "px monospace";
+        x.textAlign = "center";
+        x.textBaseline = "middle";
+        x.lineWidth = Math.max(2, fs * 0.28);
+        x.strokeStyle = "rgba(6,20,18,0.85)";
+        x.strokeText(String(i + 1), m.x, m.y - r - fs * 0.7);
+        x.fillStyle = "#E8EDEA";
+        x.fillText(String(i + 1), m.x, m.y - r - fs * 0.7);
+      }
+    }
+
+    c.toBlob(function(blob){
+      if(blob) download(blob, "plate-count-" + markers.length + "cfu.png");
+    }, "image/png");
+    toast("已下載標註圖");
+  }
+
+  function exportCSV(){
+    if(!hasImage) return;
+    var rows = ["編號,X座標,Y座標"];
+    for(var i = 0; i < markers.length; i++){
+      rows.push((i + 1) + "," + Math.round(markers[i].x) + "," + Math.round(markers[i].y));
+    }
+    var vol = parseFloat($("#volInput").value) || 0;
+    var dil = parseFloat($("#dilSelect").value) || 1;
+    rows.push("");
+    rows.push("菌落總數," + markers.length);
+    rows.push("稀釋倍數," + dil);
+    rows.push("塗佈體積(mL)," + vol);
+    if(vol > 0){
+      rows.push("CFU/mL," + (markers.length / (vol * dil)).toExponential(3));
+    }
+    var csv = "\uFEFF" + rows.join("\r\n");
+    download(new Blob([csv], {type: "text/csv;charset=utf-8"}), "plate-count-" + markers.length + "cfu.csv");
+    toast("已下載 CSV");
+  }
+
+  function copySummary(){
+    var vol = parseFloat($("#volInput").value) || 0;
+    var dil = parseFloat($("#dilSelect").value) || 1;
+    var lines = [
+      "培養皿菌落計數結果",
+      "菌落數：" + markers.length + " 個",
+      "稀釋倍數：10⁻" + Math.round(Math.log10(dil)),
+      "塗佈體積：" + vol + " mL"
+    ];
+    if(vol > 0){
+      lines.push("菌液濃度：" + fmtSci(markers.length / (vol * dil)) + " CFU/mL");
+    }
+    var text = lines.join("\n");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast("已複製計數摘要");
+      }, function(){
+        toast("複製失敗，請手動選取");
+      });
+    }else{
+      toast("此瀏覽器不支援自動複製");
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  $("#fileInput").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    acceptFile(f);
+    // Reset so picking the same file twice still fires `change`.
+    e.target.value = "";
+  });
+
+  /* ---------------- drag & drop ---------------- */
+  // A file dropped anywhere the page does not handle it makes Chromium navigate
+  // to the file itself, replacing the tool with a bare image. That is what made
+  // drag-and-drop look broken: the drop zone is small, so a photo aimed at the
+  // big plate area landed on <body> and the page navigated away. Guarding the
+  // whole document stops that, and lets a drop anywhere load the photo.
+  var dragDepth = 0;
+
+  function isImageFile(f){
+    if(!f) return false;
+    // Some sources (Windows Explorer, several photo apps) hand over a File with
+    // an EMPTY type, so a strict /^image\// test rejected perfectly good photos.
+    if(/^image\//.test(f.type)) return true;
+    if(f.type) return false;
+    return /\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(f.name || "");
+  }
+
+  function firstImageFrom(dt){
+    if(!dt) return null;
+    var list = dt.files;
+    if(list && list.length){
+      for(var i = 0; i < list.length; i++){
+        if(isImageFile(list[i])) return list[i];
+      }
+      return null;
+    }
+    if(dt.items){
+      for(var j = 0; j < dt.items.length; j++){
+        if(dt.items[j].kind === "file"){
+          var f = dt.items[j].getAsFile();
+          if(isImageFile(f)) return f;
+        }
+      }
+    }
+    return null;
+  }
+
+  function acceptFile(f){
+    if(!f){ toast("請拖入圖片檔（JPG / PNG）"); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev){ loadImage(ev.target.result); };
+    reader.onerror = function(){ toast("讀取檔案失敗，請再試一次"); };
+    reader.readAsDataURL(f);
+  }
+
+  function hasFiles(e){
+    var dt = e.dataTransfer;
+    if(!dt) return false;
+    if(dt.types){
+      for(var i = 0; i < dt.types.length; i++){
+        if(dt.types[i] === "Files") return true;
+      }
+    }
+    return !!(dt.files && dt.files.length);
+  }
+
+  var dropZone = $("#dropZone");
+
+  // Document-level guard: always cancel the browser's own file handling.
+  ["dragenter","dragover","dragleave","drop"].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+      if(ev === "dragover" || ev === "dragenter") e.dataTransfer.dropEffect = "copy";
+    }, false);
+  });
+
+  // Highlight both targets while a file is over the page.
+  function setDrag(on){
+    dropZone.classList.toggle("drag", on);
+    stage.classList.toggle("drag", on);
+  }
+
+  [dropZone, stage].forEach(function(target){
+    target.addEventListener("dragenter", function(e){
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth++;
+      setDrag(true);
+    });
+    target.addEventListener("dragover", function(e){
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      setDrag(true);
+    });
+    target.addEventListener("dragleave", function(e){
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if(dragDepth === 0) setDrag(false);
+    });
+    target.addEventListener("drop", function(e){
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth = 0;
+      setDrag(false);
+      acceptFile(firstImageFrom(e.dataTransfer));
+    });
+  });
+
+  // A drop that lands on some other part of the page still loads the photo.
+  document.addEventListener("drop", function(e){
+    if(!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    setDrag(false);
+    acceptFile(firstImageFrom(e.dataTransfer));
+  }, false);
+
+  window.addEventListener("dragend", function(){ dragDepth = 0; setDrag(false); });
+
+  $("#sampleBtn").addEventListener("click", function(){
+    loadImage("images/sample-plate.jpg");
+  });
+
+  $("#sizeRange").addEventListener("input", function(e){
+    markerSize = parseInt(e.target.value, 10);
+    $("#sizeVal").textContent = markerSize;
+    draw();
+  });
+
+  $("#sensRange").addEventListener("input", function(e){
+    $("#sensVal").textContent = e.target.value;
+  });
+
+  $("#detectBtn").addEventListener("click", function(){
+    if(!hasImage) return;
+    var s = parseInt($("#sensRange").value, 10) / 100;
+    var found = autoDetect(s);
+    if(!found.length){
+      toast("沒有偵測到菌落，試著調高靈敏度");
+      return;
+    }
+    pushHistory();
+    markers = found;
+    draw();
+    updateCount();
+    toast("偵測到 " + found.length + " 個菌落，可手動增減");
+  });
+
+  $("#undoBtn").addEventListener("click", function(){
+    if(!history.length) return;
+    markers = history.pop();
+    $("#undoBtn").disabled = history.length === 0;
+    draw();
+    updateCount();
+  });
+
+  $("#clearBtn").addEventListener("click", function(){
+    if(!markers.length) return;
+    pushHistory();
+    markers = [];
+    draw();
+    updateCount();
+  });
+
+  $("#numToggle").addEventListener("change", function(e){
+    showNumbers = e.target.checked;
+    draw();
+  });
+
+  $("#gridToggle").addEventListener("change", function(e){
+    gridOn = e.target.checked;
+    draw();
+  });
+
+  // `anchorClientX/Y` pins the zoom to a point on screen (the pinch midpoint).
+  // Omitted, it falls back to the centre of the visible stage.
+  function applyZoom(pct, anchorClientX, anchorClientY){
+    var next = Math.max(0.5, Math.min(4, pct / 100));
+
+    var sr = stage.getBoundingClientRect();
+    var targetX = (anchorClientX == null) ? (sr.left + stage.clientWidth / 2)  : anchorClientX;
+    var targetY = (anchorClientY == null) ? (sr.top  + stage.clientHeight / 2) : anchorClientY;
+
+    // Keep whatever the teacher is looking at under the same spot: capture that
+    // point in plate-relative terms, then restore the scroll offset.
+    var anchorX = 0.5, anchorY = 0.5;
+    if(hasImage){
+      var wr = wrap.getBoundingClientRect();
+      if(wr.width > 0 && wr.height > 0){
+        anchorX = (targetX - wr.left) / wr.width;
+        anchorY = (targetY - wr.top)  / wr.height;
+        anchorX = Math.min(1, Math.max(0, anchorX));
+        anchorY = Math.min(1, Math.max(0, anchorY));
+      }
+    }
+
+    zoom = next;
+    var shown = Math.round(zoom * 100);
+    $("#zoomRange").value = shown;
+    $("#zoomRange").setAttribute("aria-valuetext", shown + "%");
+    $("#zoomVal").textContent = shown + "%";
+    wrap.style.width = shown + "%";
+
+    requestAnimationFrame(function(){
+      resizeCanvas();
+      requestAnimationFrame(function(){
+        syncPanCursor();
+        if(!hasImage) return;
+        var nwr = wrap.getBoundingClientRect();
+        var nsr = stage.getBoundingClientRect();
+        var padL = nwr.left - nsr.left + stage.scrollLeft;
+        var padT = nwr.top  - nsr.top  + stage.scrollTop;
+        var tx = padL + anchorX * nwr.width;
+        var ty = padT + anchorY * nwr.height;
+        // Scroll so the anchor point sits under the same screen position again.
+        stage.scrollLeft = tx - (targetX - nsr.left);
+        stage.scrollTop  = ty - (targetY - nsr.top);
+      });
+    });
+  }
+
+  $("#zoomRange").addEventListener("input", function(e){
+    applyZoom(parseInt(e.target.value, 10));
+  });
+
+  $("#zoomVal").addEventListener("click", function(){ applyZoom(100); });
+
+  /* ---------------- pinch to zoom ---------------- */
+  // Two fingers on the plate scale it around their midpoint. One finger still
+  // taps a colony, and the browser keeps handling single-finger scrolling.
+  var pinch = null;
+
+  function touchSpan(t1, t2){
+    var dx = t1.clientX - t2.clientX;
+    var dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function pinchMid(e){
+    return {
+      x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+      y: (e.touches[0].clientY + e.touches[1].clientY) / 2
+    };
+  }
+
+  stage.addEventListener("touchstart", function(e){
+    if(e.touches.length === 2 && hasImage){
+      var mid = pinchMid(e);
+      pinch = { d0: touchSpan(e.touches[0], e.touches[1]), z0: zoom, x: mid.x, y: mid.y };
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  stage.addEventListener("touchmove", function(e){
+    if(!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    var d = touchSpan(e.touches[0], e.touches[1]);
+    if(pinch.d0 < 1) return;
+    var mid = pinchMid(e);
+    pinch.x = mid.x;
+    pinch.y = mid.y;
+    applyZoom(pinch.z0 * (d / pinch.d0) * 100, mid.x, mid.y);
+  }, { passive: false });
+
+  function endPinch(e){
+    if(!e.touches || e.touches.length < 2) pinch = null;
+  }
+  stage.addEventListener("touchend", endPinch, { passive: true });
+  stage.addEventListener("touchcancel", function(){ pinch = null; }, { passive: true });
+
+  /* ---------------- drag to pan ---------------- */
+  // Mouse only: on touch, `touch-action:pan-x pan-y` already lets the browser
+  // scroll the stage with one finger, and hijacking that would break it.
+  // A drag must not also drop a colony, so a pan swallows the click that follows.
+  var pan = null;
+  var panEndedAt = 0;
+  var PAN_THRESHOLD = 5;
+
+  function canPan(){
+    return hasImage &&
+      (stage.scrollWidth  > stage.clientWidth  + 1 ||
+       stage.scrollHeight > stage.clientHeight + 1);
+  }
+
+  // scrollWidth only reflects the new plate size on the frame AFTER the width
+  // change lands, so measuring synchronously reports the previous zoom and the
+  // grab cursor sticks at 100%. Deferring one frame reads the settled layout.
+  var panCursorQueued = false;
+  function syncPanCursor(){
+    if(panCursorQueued) return;
+    panCursorQueued = true;
+    requestAnimationFrame(function(){
+      panCursorQueued = false;
+      stage.classList.toggle("can-pan", canPan());
+    });
+  }
+
+  stage.addEventListener("pointerdown", function(e){
+    if(e.pointerType !== "mouse" || e.button !== 0) return;
+    if(!canPan()) return;
+    pan = {
+      id: e.pointerId,
+      x: e.clientX, y: e.clientY,
+      sl: stage.scrollLeft, st: stage.scrollTop,
+      moved: false
+    };
+  });
+
+  stage.addEventListener("pointermove", function(e){
+    if(!pan || e.pointerId !== pan.id) return;
+    var dx = e.clientX - pan.x;
+    var dy = e.clientY - pan.y;
+    if(!pan.moved){
+      if(Math.abs(dx) < PAN_THRESHOLD && Math.abs(dy) < PAN_THRESHOLD) return;
+      pan.moved = true;
+      stage.classList.add("panning");
+      try{ stage.setPointerCapture(pan.id); }catch(err){}
+    }
+    e.preventDefault();
+    stage.scrollLeft = pan.sl - dx;
+    stage.scrollTop  = pan.st - dy;
+  });
+
+  function endPan(e){
+    if(!pan || (e && e.pointerId !== pan.id)) return;
+    var moved = pan.moved;
+    pan = null;
+    stage.classList.remove("panning");
+    if(moved) panEndedAt = Date.now();
+  }
+  stage.addEventListener("pointerup", endPan);
+  stage.addEventListener("pointercancel", endPan);
+  // A pointer that leaves the window without a pointerup would leave the stage
+  // stuck in the grabbing state.
+  window.addEventListener("blur", function(){ pan = null; stage.classList.remove("panning"); });
+
+  $("#volInput").addEventListener("input", updateCFU);
+  $("#dilSelect").addEventListener("change", updateCFU);
+
+  $("#pngBtn").addEventListener("click", exportPNG);
+  $("#csvBtn").addEventListener("click", exportCSV);
+  $("#copyBtn").addEventListener("click", copySummary);
+
+  document.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){
+      if(history.length){
+        e.preventDefault();
+        $("#undoBtn").click();
+      }
+    }
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ resizeCanvas(); syncPanCursor(); }, 120);
+  });
+
+  // A one-shot rAF can measure the wrap while a transient scrollbar is present
+  // (measured 840 vs the real 855), leaving the overlay permanently 15px narrow
+  // and every click offset. Observing the element keeps it exact at any zoom.
+  if(window.ResizeObserver){
+    new ResizeObserver(function(){ resizeCanvas(); syncPanCursor(); }).observe(wrap);
+  }
+
+  img.addEventListener("load", function(){
+    requestAnimationFrame(resizeCanvas);
+  });
+
+  updateCount();
+})();
+</script>
+</body>
+</html>
