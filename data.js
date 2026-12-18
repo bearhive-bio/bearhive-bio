@@ -153,6 +153,15 @@ const SITE_DATA = {
       url: "tools/cfu-counter/index.html"
     },
     {
+      id: "tool-zone",
+      title: "培養皿抑菌圈面積計算器",
+      category: "微生物實驗",
+      status: "可直接使用",
+      desc: "上傳或拖入培養皿照片，拉一個圓貼合培養皿邊緣完成校準，再點圓心與邊緣量測抑菌圈直徑與面積；可拖曳圓心修正位置、拖曳圓周調整大小，支援 50%–400% 縮放與 PNG／CSV 匯出。",
+      audience: "高中生物／微生物實驗適用",
+      url: "tools/inhibition-zone/index.html"
+    },
+    {
       id: "tool-cer",
       title: "CER 科學論證寫作引導卡",
       category: "閱讀表達",
