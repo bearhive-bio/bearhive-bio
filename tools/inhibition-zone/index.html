@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>培養皿抑菌圈面積計算器 ｜ Zone Area</title>
+<meta name="description" content="在瀏覽器直接量測培養皿抑菌圈直徑與面積。影像只在你的裝置處理，不會上傳。">
+<meta name="theme-color" content="#0E1416">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1416;
+    --panel:#161E21;
+    --panel2:#1D272B;
+    --line:#2A373C;
+    --text:#E8EDEA;
+    --muted:#93A5A0;
+    --teal:#2FBFA6;
+    --teal-dim:#1E7A6B;
+    --amber:#E0A458;
+    --red:#E06C5A;
+    --blue:#5AA9E0;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+
+  /* ---------- header ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:18px 22px 16px;
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+    background:linear-gradient(180deg,#121A1D 0%,var(--ink) 100%);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .dish-icon{
+    width:38px;height:38px;flex:0 0 38px;
+    border-radius:50%;
+    border:2px solid var(--teal);
+    position:relative;
+    background:radial-gradient(circle at 35% 30%, rgba(47,191,166,.22), transparent 65%);
+  }
+  .dish-icon::before{
+    content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;
+    transform:translate(-50%,-50%);border-radius:50%;
+    border:1.5px solid var(--amber);
+  }
+  .dish-icon::after{
+    content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;
+    transform:translate(-50%,-50%);border-radius:50%;background:var(--amber);
+  }
+  h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.01em;}
+  .sub{font-size:12.5px;color:var(--muted);margin:2px 0 0;}
+  .privacy{
+    margin-left:auto;
+    font-size:12px;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:5px 12px;
+    display:flex;align-items:center;gap:7px;
+    background:var(--panel);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex:0 0 6px;}
+
+  /* ---------- layout ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:340px minmax(0,1fr);
+    gap:0;
+    min-height:calc(100vh - 87px);
+  }
+  aside{
+    border-right:1px solid var(--line);
+    padding:18px;
+    display:flex;flex-direction:column;gap:16px;
+    background:var(--panel);
+    overflow-y:auto;
+    max-height:calc(100vh - 87px);
+  }
+  main{
+    padding:18px;
+    display:flex;flex-direction:column;gap:12px;
+    min-width:0;
+  }
+
+  .card{
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+  }
+  .card h2{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+    color:var(--muted);
+    margin:0 0 11px;
+    font-weight:700;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    width:18px;height:18px;border-radius:4px;
+    background:var(--teal-dim);color:#fff;
+    font-size:10.5px;display:grid;place-items:center;
+    font-family:"JetBrains Mono",monospace;
+    flex:0 0 18px;
+  }
+
+  /* ---------- buttons ---------- */
+  button{
+    font-family:inherit;font-size:13.5px;
+    border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--text);
+    padding:9px 13px;
+    cursor:pointer;
+    transition:background .15s,border-color .15s,transform .06s;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  }
+  button:hover:not(:disabled){background:#243136;border-color:#3A4A50;}
+  button:active:not(:disabled){transform:translateY(1px);}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+  .btn-primary{background:var(--teal);color:#06231E;border-color:var(--teal);font-weight:700;}
+  .btn-primary:hover:not(:disabled){background:#3FD3B8;border-color:#3FD3B8;}
+  .btn-ghost{background:transparent;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-row > button{flex:1 1 auto;}
+
+  /* ---------- inputs ---------- */
+  label.field{display:block;margin-bottom:11px;}
+  label.field:last-child{margin-bottom:0;}
+  .field-label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12.5px;color:var(--muted);margin-bottom:5px;
+  }
+  .field-label b{color:var(--text);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:12.5px;}
+  input[type="number"],select{
+    width:100%;
+    background:var(--ink);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:7px;
+    padding:8px 10px;
+    font-family:"JetBrains Mono",monospace;
+    font-size:13.5px;
+  }
+  input[type="number"]:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  input[type="range"]{
+    width:100%;-webkit-appearance:none;appearance:none;
+    height:4px;border-radius:2px;background:var(--line);outline:none;margin:6px 0 0;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+    background:var(--teal);cursor:pointer;border:2px solid var(--panel2);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;background:var(--teal);
+    cursor:pointer;border:2px solid var(--panel2);
+  }
+  input[type="range"]:focus-visible{outline:2px solid var(--teal);outline-offset:4px;}
+
+  .file-drop{
+    border:1.5px dashed var(--line);
+    border-radius:8px;
+    padding:16px 12px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s,background .15s;
+    display:block;
+  }
+  .file-drop:hover,.file-drop.drag{border-color:var(--teal);background:rgba(47,191,166,.06);}
+  .file-drop strong{display:block;font-size:13.5px;margin-bottom:3px;}
+  .file-drop span{font-size:11.5px;color:var(--muted);}
+  .file-drop input{display:none;}
+
+  /* ---------- mode tabs ---------- */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .mode-btn{
+    padding:8px 4px;font-size:12.5px;border-radius:8px;
+    flex-direction:column;gap:2px;line-height:1.25;
+  }
+  .mode-btn .ico{font-size:15px;}
+  .mode-btn.active{background:var(--teal-dim);border-color:var(--teal);color:#fff;font-weight:700;}
+  .mode-btn.active:hover{background:var(--teal-dim);border-color:var(--teal);}
+
+  /* ---------- readouts ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px;}
+  .stat{
+    background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;
+  }
+  .stat .k{font-size:11px;color:var(--muted);display:block;}
+  .stat .v{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;color:var(--text);}
+  .stat .v small{font-size:10.5px;color:var(--muted);font-weight:500;}
+
+  .cfu-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0;}
+
+  .zone-list{
+    max-height:190px;overflow-y:auto;margin-top:10px;
+    border:1px solid var(--line);border-radius:8px;background:var(--ink);
+  }
+  .zone-list:empty{display:none;}
+  .zone-row{
+    display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;
+    padding:7px 9px;border-bottom:1px solid var(--line);font-size:12px;
+  }
+  .zone-row:last-child{border-bottom:none;}
+  .zone-row .idx{
+    width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;
+    background:var(--teal-dim);color:#fff;
+  }
+  .zone-row .vals{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--text);}
+  .zone-row .vals span{color:var(--muted);}
+  .zone-row .del{
+    border:none;background:transparent;color:var(--muted);padding:2px 5px;font-size:14px;
+    border-radius:5px;line-height:1;
+  }
+  .zone-row .del:hover{color:var(--red);background:rgba(224,108,90,.12);}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:9px 13px;
+  }
+  .toggle{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;}
+  .toggle input{accent-color:var(--teal);width:15px;height:15px;}
+  .spacer{flex:1 1 auto;}
+  .zoom-wrap{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);}
+  .zoom-wrap input[type="range"]{width:120px;margin:0;}
+  .zoom-val{
+    font-family:"JetBrains Mono",monospace;font-size:12px;padding:4px 9px;min-width:56px;
+    background:var(--ink);
+  }
+
+  /* ---------- stage ---------- */
+  .stage{
+    flex:1 1 auto;
+    min-height:420px;
+    max-height:calc(100vh - 250px);
+    background:
+      radial-gradient(circle at 50% 40%, #16202400 0%, #0B1012 100%),
+      var(--ink);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:auto;
+    display:flex;
+    position:relative;
+    padding:14px;
+  }
+  .plate-wrap{
+    position:relative;
+    margin:auto;
+    line-height:0;
+    flex:0 0 auto;
+  }
+  .plate-wrap img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;}
+  .plate-wrap canvas{
+    position:absolute;left:0;top:0;width:100%;height:100%;
+    cursor:crosshair;touch-action:none;
+  }
+  .plate-wrap.panning canvas{cursor:grabbing;}
+  .empty-hint{
+    margin:auto;text-align:center;color:var(--muted);font-size:13px;max-width:340px;
+    padding:20px;
+  }
+  .empty-hint .big{font-size:16px;color:var(--text);font-weight:600;margin-bottom:6px;}
+
+  .hint-bar{
+    display:flex;gap:16px;flex-wrap:wrap;
+    font-size:11.5px;color:var(--muted);
+    padding:0 2px;
+  }
+  .hint-bar kbd{
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:1px 5px;color:var(--text);
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:var(--panel2);border:1px solid var(--teal);color:var(--text);
+    padding:9px 16px;border-radius:999px;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr;min-height:0;}
+    aside{
+      border-right:none;border-bottom:1px solid var(--line);
+      max-height:none;overflow:visible;
+      padding:14px;gap:12px;
+    }
+    main{padding:14px;}
+    header{padding:14px 16px;}
+    .privacy{margin-left:0;}
+    .stage{min-height:300px;max-height:60vh;padding:10px;}
+    .zoom-wrap input[type="range"]{width:90px;}
+    .hint-bar{gap:10px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="dish-icon" aria-hidden="true"></div>
+    <div>
+      <h1>培養皿抑菌圈面積計算器</h1>
+      <p class="sub">校準比例 · 量測抑菌圈直徑與面積</p>
+    </div>
+  </div>
+  <div class="privacy"><span class="dot"></span>影像只在你的瀏覽器處理，不會上傳</div>
+</header>
+
+<div class="app">
+  <aside>
+
+    <div class="card">
+      <h2><span class="num">1</span>載入培養皿影像</h2>
+      <label class="file-drop" id="dropZone">
+        <strong>點此選擇照片</strong>
+        <span>或把圖片拖到這裡（拖到右側畫面也可以）· JPG / PNG</span>
+        <input type="file" id="fileInput" accept="image/*">
+      </label>
+      <div class="btn-row" style="margin-top:9px;">
+        <button type="button" id="sampleBtn" class="btn-ghost">使用範例影像</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>量測模式</h2>
+      <div class="modes">
+        <button type="button" class="mode-btn active" data-mode="zone" id="modeZone">
+          <span class="ico">◎</span>抑菌圈
+        </button>
+        <button type="button" class="mode-btn" data-mode="calibrate" id="modeCal">
+          <span class="ico">↔</span>校準比例
+        </button>
+      </div>
+      <p class="cfu-note" id="modeHint" style="margin-top:10px;">
+        先點抑菌圈圓心，再點圓的邊緣，即可量出直徑與面積。圓心與半徑之後都可以拖曳調整。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span>比例校準</h2>
+      <label class="field">
+        <span class="field-label">培養皿直徑（mm）</span>
+        <input type="number" id="dishMm" value="90" min="10" max="300" step="1">
+      </label>
+      <div class="stat-grid" style="margin-bottom:10px;">
+        <div class="stat">
+          <span class="k">目前比例</span>
+          <span class="v" id="scaleVal">—</span>
+        </div>
+        <div class="stat">
+          <span class="k">校準狀態</span>
+          <span class="v" id="calState" style="font-size:12px;">未校準</span>
+        </div>
+      </div>
+      <button type="button" id="calBtn" class="btn-primary" style="width:100%;" disabled>開始校準（拉圓形貼合培養皿）</button>
+      <p class="cfu-note" style="margin-top:8px;">
+        在「校準比例」模式點一下畫面上培養皿的位置，會出現一個藍色圓形；拖曳圓心可移動、拖曳圓周可調整大小，讓圓形貼合培養皿邊緣。系統會用上面的直徑換算 mm/px。未校準時以影像寬度當 90 mm 估算。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span>量測結果</h2>
+
+      <div id="zonePanel">
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="k">抑菌圈數</span>
+            <span class="v" id="zoneCount">0</span>
+          </div>
+          <div class="stat">
+            <span class="k">平均直徑</span>
+            <span class="v" id="zoneAvg">—</span>
+          </div>
+          <div class="stat">
+            <span class="k">平均面積</span>
+            <span class="v" id="zoneAreaAvg">—</span>
+          </div>
+          <div class="stat">
+            <span class="k">最大面積</span>
+            <span class="v" id="zoneAreaMax">—</span>
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-label">紙錠直徑（mm）<b>選填</b></span>
+          <input type="number" id="discMm" value="6" min="0" max="50" step="0.5">
+        </label>
+        <div class="zone-list" id="zoneList"></div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span>匯出結果</h2>
+      <div class="btn-row">
+        <button type="button" id="pngBtn" disabled>下載標註圖</button>
+        <button type="button" id="csvBtn" disabled>下載 CSV</button>
+      </div>
+      <button type="button" id="copyBtn" class="btn-ghost" style="width:100%;margin-top:8px;" disabled>複製量測摘要</button>
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" id="undoBtn" disabled>復原</button>
+        <button type="button" id="clearBtn" disabled>全部清除</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <label class="toggle"><input type="checkbox" id="labelToggle" checked>顯示標籤</label>
+      <label class="toggle"><input type="checkbox" id="gridToggle">格線</label>
+      <span class="spacer"></span>
+      <span class="zoom-wrap">
+        <label for="zoomRange">縮放</label>
+        <input type="range" id="zoomRange" min="50" max="400" value="100" step="10"
+               aria-label="圖片縮放比例" aria-valuetext="100%">
+        <button type="button" class="zoom-val" id="zoomVal" title="點一下回到 100%">100%</button>
+      </span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="plate-wrap" id="plateWrap" hidden>
+        <img id="plate" alt="培養皿影像">
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="empty-hint" id="emptyHint">
+        <div class="big">還沒有影像</div>
+        <div>把培養皿照片拖到這個框裡，或從左側選擇檔案、按「使用範例影像」</div>
+      </div>
+    </div>
+
+    <div class="hint-bar">
+      <span><kbd>點擊</kbd> 依模式量測</span>
+      <span><kbd>拖曳圓心／圓周</kbd> 移動或調整大小</span>
+      <span><kbd>Shift</kbd>+<kbd>點擊</kbd> 或 <kbd>右鍵</kbd> 刪除最近一筆</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原</span>
+      <span><kbd>拖曳</kbd> 平移畫面（放大後）</span>
+      <span><kbd>雙指</kbd> 縮放</span>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  var stage = $("stage"), plateWrap = $("plateWrap"), plate = $("plate"),
+      overlay = $("overlay"), emptyHint = $("emptyHint"), toastEl = $("toast");
+
+  var state = {
+    img: null,
+    imgW: 0, imgH: 0,
+    zoom: 100,
+    baseW: 0, baseH: 0,
+    mode: "zone",
+    pxPerMm: 0,
+    calibrated: false,
+    zones: [],      // {cx,cy,r} in image px
+    calib: null,    // {cx,cy,r} in image px
+    pending: null,  // {cx,cy} waiting for radius click
+    hover: null,    // {x,y} image coords
+    drag: null,     // {type:'zone'|'calib', index, part:'center'|'edge'}
+    history: [],
+    panning: false,
+    panStart: null,
+    scrollStart: null,
+    pinch: null
+  };
+
+  var ctx = overlay.getContext("2d");
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 1900);
+  }
+
+  /* ---------------- image loading ---------------- */
+  function loadImageFromSrc(src){
+    var im = new Image();
+    im.onload = function(){
+      state.img = im;
+      state.imgW = im.naturalWidth;
+      state.imgH = im.naturalHeight;
+      state.zones = [];
+      state.calib = null;
+      state.pending = null;
+      state.history = [];
+      state.calibrated = false;
+      state.pxPerMm = 0;
+      plate.src = src;
+      plateWrap.hidden = false;
+      emptyHint.hidden = true;
+      layout();
+      updateAll();
+      toast("影像已載入");
+    };
+    im.onerror = function(){ toast("影像載入失敗"); };
+    im.src = src;
+  }
+
+  function handleFile(file){
+    if(!file || !/^image\//.test(file.type)){ toast("請選擇圖片檔"); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){ loadImageFromSrc(e.target.result); };
+    reader.readAsDataURL(file);
+  }
+
+  $("fileInput").addEventListener("change", function(e){
+    if(e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  var dropZone = $("dropZone");
+  ["dragenter","dragover"].forEach(function(ev){
+    dropZone.addEventListener(ev, function(e){ e.preventDefault(); dropZone.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dropZone.addEventListener(ev, function(e){ e.preventDefault(); dropZone.classList.remove("drag"); });
+  });
+  dropZone.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) handleFile(f);
+  });
+
+  // drop on stage
+  ["dragenter","dragover"].forEach(function(ev){
+    stage.addEventListener(ev, function(e){ e.preventDefault(); });
+  });
+  stage.addEventListener("drop", function(e){
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) handleFile(f);
+  });
+
+  $("sampleBtn").addEventListener("click", function(){
+    loadImageFromSrc("images/sample-plate.png");
+  });
+
+  /* ---------------- layout / zoom ---------------- */
+  function computeBase(){
+    if(!state.img) return;
+    var availW = Math.max(200, stage.clientWidth - 28);
+    var availH = Math.max(200, stage.clientHeight - 28);
+    var scale = Math.min(availW / state.imgW, availH / state.imgH, 1);
+    state.baseW = Math.round(state.imgW * scale);
+    state.baseH = Math.round(state.imgH * scale);
+  }
+
+  function layout(){
+    if(!state.img) return;
+    computeBase();
+    var w = Math.round(state.baseW * state.zoom / 100);
+    var h = Math.round(state.baseH * state.zoom / 100);
+    plate.style.width = w + "px";
+    plate.style.height = h + "px";
+    plateWrap.style.width = w + "px";
+    plateWrap.style.height = h + "px";
+    overlay.width = state.imgW;
+    overlay.height = state.imgH;
+    draw();
+  }
+
+  function setZoom(z, anchorClient){
+    z = Math.max(50, Math.min(400, Math.round(z)));
+    if(z === state.zoom) return;
+    var oldZoom = state.zoom;
+    // anchor point in image coords
+    var anchor = null;
+    if(anchorClient){
+      var r = overlay.getBoundingClientRect();
+      if(r.width > 0){
+        anchor = {
+          ix: (anchorClient.x - r.left) / r.width,
+          iy: (anchorClient.y - r.top) / r.height
+        };
+      }
+    }
+    state.zoom = z;
+    layout();
+    if(anchor){
+      var nr = overlay.getBoundingClientRect();
+      var sr = stage.getBoundingClientRect();
+      var targetX = nr.left + anchor.ix * nr.width;
+      var targetY = nr.top + anchor.iy * nr.height;
+      stage.scrollLeft += (targetX - anchorClient.x);
+      stage.scrollTop += (targetY - anchorClient.y);
+    }
+    $("zoomRange").value = z;
+    $("zoomVal").textContent = z + "%";
+    $("zoomRange").setAttribute("aria-valuetext", z + "%");
+  }
+
+  $("zoomRange").addEventListener("input", function(e){
+    setZoom(parseInt(e.target.value, 10));
+  });
+  $("zoomVal").addEventListener("click", function(){
+    setZoom(100);
+  });
+
+  /* ---------------- coordinate mapping ---------------- */
+  function clientToImage(clientX, clientY){
+    var r = overlay.getBoundingClientRect();
+    if(r.width === 0 || r.height === 0) return null;
+    return {
+      x: (clientX - r.left) / r.width * state.imgW,
+      y: (clientY - r.top) / r.height * state.imgH
+    };
+  }
+
+  /* ---------------- scale ---------------- */
+  function effectivePxPerMm(){
+    if(state.calibrated && state.pxPerMm > 0) return state.pxPerMm;
+    // fallback: assume image width = 90mm
+    return state.imgW / 90;
+  }
+
+  function mm(px){ return px / effectivePxPerMm(); }
+
+  /* ---------------- history ---------------- */
+  function pushHistory(){
+    state.history.push(JSON.stringify({
+      zones: state.zones,
+      calib: state.calib,
+      calibrated: state.calibrated,
+      pxPerMm: state.pxPerMm
+    }));
+    if(state.history.length > 60) state.history.shift();
+  }
+
+  function undo(){
+    if(!state.history.length) return;
+    var snap = JSON.parse(state.history.pop());
+    state.zones = snap.zones;
+    state.calib = snap.calib;
+    state.calibrated = snap.calibrated;
+    state.pxPerMm = snap.pxPerMm;
+    state.pending = null;
+    updateAll();
+  }
+
+  /* ---------------- drawing ---------------- */
+  function draw(){
+    if(!state.img) return;
+    ctx.clearRect(0, 0, state.imgW, state.imgH);
+    var scale = state.imgW / Math.max(1, overlay.getBoundingClientRect().width || state.imgW);
+    // line width in image px so it looks ~2px on screen
+    var lw = Math.max(1.5, 2 * scale);
+
+    // grid
+    if($("gridToggle").checked){
+      ctx.save();
+      ctx.strokeStyle = "rgba(147,165,160,.22)";
+      ctx.lineWidth = Math.max(1, lw * 0.5);
+      var step = state.imgW / 10;
+      for(var gx = step; gx < state.imgW; gx += step){
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, state.imgH); ctx.stroke();
+      }
+      for(var gy = step; gy < state.imgH; gy += step){
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(state.imgW, gy); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // calibration circle
+    if(state.calib){
+      var c = state.calib;
+      ctx.save();
+      ctx.strokeStyle = "#5AA9E0";
+      ctx.lineWidth = lw;
+      ctx.setLineDash([lw * 4, lw * 3]);
+      ctx.beginPath(); ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      // center handle
+      ctx.beginPath(); ctx.arc(c.cx, c.cy, lw * 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#5AA9E0"; ctx.fill();
+      // edge handle (right side)
+      ctx.beginPath(); ctx.arc(c.cx + c.r, c.cy, lw * 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#0E1416"; ctx.fill();
+      ctx.strokeStyle = "#5AA9E0"; ctx.lineWidth = lw; ctx.stroke();
+      if($("labelToggle").checked){
+        var cd = mm(c.r * 2);
+        drawLabel("培養皿 Ø" + cd.toFixed(1) + "mm", c.cx, c.cy - c.r - lw * 2, lw, "#5AA9E0");
+      }
+      ctx.restore();
+    }
+
+    // zones
+    state.zones.forEach(function(z, i){
+      ctx.save();
+      ctx.strokeStyle = "#2FBFA6";
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(z.cx, z.cy, z.r, 0, Math.PI * 2); ctx.stroke();
+      // center handle
+      ctx.beginPath(); ctx.arc(z.cx, z.cy, lw * 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#0E1416"; ctx.fill();
+      ctx.strokeStyle = "#2FBFA6"; ctx.lineWidth = lw; ctx.stroke();
+      // radius line
+      ctx.strokeStyle = "rgba(47,191,166,.55)";
+      ctx.lineWidth = lw * 0.7;
+      ctx.beginPath(); ctx.moveTo(z.cx, z.cy); ctx.lineTo(z.cx + z.r, z.cy); ctx.stroke();
+      // edge handle
+      ctx.beginPath(); ctx.arc(z.cx + z.r, z.cy, lw * 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#0E1416"; ctx.fill();
+      ctx.strokeStyle = "#2FBFA6"; ctx.lineWidth = lw; ctx.stroke();
+      if($("labelToggle").checked){
+        var d = mm(z.r * 2);
+        var area = Math.PI * Math.pow(d / 2, 2);
+        var label = "#" + (i + 1) + "  Ø" + d.toFixed(1) + "mm  " + area.toFixed(1) + "mm²";
+        drawLabel(label, z.cx, z.cy - z.r - lw * 2, lw, "#2FBFA6");
+      }
+      ctx.restore();
+    });
+
+    // pending center
+    if(state.pending){
+      ctx.save();
+      ctx.strokeStyle = "#E0A458";
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(state.pending.cx, state.pending.cy, lw * 3, 0, Math.PI * 2); ctx.stroke();
+      if(state.hover){
+        var rr = Math.hypot(state.hover.x - state.pending.cx, state.hover.y - state.pending.cy);
+        ctx.setLineDash([lw * 3, lw * 2]);
+        ctx.beginPath(); ctx.arc(state.pending.cx, state.pending.cy, rr, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+  }
+
+  function drawLabel(text, x, y, lw, color){
+    ctx.save();
+    ctx.font = "700 " + Math.round(lw * 7) + "px 'JetBrains Mono', monospace";
+    var pad = lw * 2;
+    var w = ctx.measureText(text).width;
+    var h = lw * 9;
+    var bx = x - w / 2 - pad, by = y - h + pad;
+    ctx.fillStyle = "rgba(14,20,22,.82)";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(bx, by, w + pad * 2, h, lw * 2);
+    else ctx.rect(bx, by, w + pad * 2, h);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y - h / 2 + pad);
+    ctx.restore();
+  }
+
+  /* ---------------- interaction ---------------- */
+  function addZone(cx, cy, r){
+    if(r < 2) return;
+    pushHistory();
+    state.zones.push({cx: cx, cy: cy, r: r});
+    updateAll();
+  }
+
+  function handleTol(){
+    var r = overlay.getBoundingClientRect();
+    var scale = r.width > 0 ? state.imgW / r.width : 1;
+    return Math.max(6, 11 * scale);
+  }
+
+  function hitTest(p){
+    var tol = handleTol();
+    // calibration circle first (only in calibrate mode)
+    if(state.mode === "calibrate" && state.calib){
+      var c = state.calib;
+      if(Math.hypot(p.x - c.cx, p.y - c.cy) <= tol) return {type:"calib", part:"center"};
+      if(Math.hypot(p.x - (c.cx + c.r), p.y - c.cy) <= tol) return {type:"calib", part:"edge"};
+      if(Math.abs(Math.hypot(p.x - c.cx, p.y - c.cy) - c.r) <= tol) return {type:"calib", part:"edge"};
+    }
+    if(state.mode === "zone"){
+      for(var i = state.zones.length - 1; i >= 0; i--){
+        var z = state.zones[i];
+        if(Math.hypot(p.x - z.cx, p.y - z.cy) <= tol) return {type:"zone", index:i, part:"center"};
+        if(Math.hypot(p.x - (z.cx + z.r), p.y - z.cy) <= tol) return {type:"zone", index:i, part:"edge"};
+        if(Math.abs(Math.hypot(p.x - z.cx, p.y - z.cy) - z.r) <= tol) return {type:"zone", index:i, part:"edge"};
+      }
+    }
+    return null;
+  }
+
+  function applyCalibration(){
+    if(!state.calib || state.calib.r < 3){
+      state.calibrated = false;
+      state.pxPerMm = 0;
+      return;
+    }
+    var dishMm = parseFloat($("dishMm").value) || 90;
+    state.pxPerMm = (state.calib.r * 2) / dishMm;
+    state.calibrated = true;
+  }
+
+  function removeNearest(list, x, y, keyX, keyY){
+    if(!list.length) return false;
+    var best = -1, bestD = Infinity;
+    for(var i = 0; i < list.length; i++){
+      var d = Math.hypot(list[i][keyX] - x, list[i][keyY] - y);
+      if(d < bestD){ bestD = d; best = i; }
+    }
+    if(best >= 0){
+      pushHistory();
+      list.splice(best, 1);
+      updateAll();
+      return true;
+    }
+    return false;
+  }
+
+  overlay.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+    var p = clientToImage(e.clientX, e.clientY);
+    if(!p) return;
+    if(state.mode === "zone") removeNearest(state.zones, p.x, p.y, "cx", "cy");
+  });
+
+  overlay.addEventListener("pointerdown", function(e){
+    if(!state.img) return;
+    if(e.button === 2) return; // handled by contextmenu
+    if(e.pointerType === "touch" && e.isPrimary === false) return;
+
+    var p = clientToImage(e.clientX, e.clientY);
+    if(!p) return;
+
+    if(e.shiftKey){
+      if(state.mode === "zone") removeNearest(state.zones, p.x, p.y, "cx", "cy");
+      return;
+    }
+
+    // drag existing handles (zone center/edge, calibration circle center/edge)
+    var hit = hitTest(p);
+    if(hit){
+      pushHistory();
+      state.drag = hit;
+      state.pending = null;
+      overlay.setPointerCapture(e.pointerId);
+      draw();
+      return;
+    }
+
+    if(state.mode === "calibrate"){
+      if(!state.calib){
+        pushHistory();
+        state.calib = {cx: p.x, cy: p.y, r: Math.max(20, state.imgW * 0.3)};
+        applyCalibration();
+        updateAll();
+        toast("拖曳圓心移動、拖曳圓周調整大小，讓圓形貼合培養皿");
+      }
+      return;
+    }
+
+    if(state.mode === "zone"){
+      if(!state.pending){
+        state.pending = {cx: p.x, cy: p.y};
+        state.hover = p;
+        draw();
+      } else {
+        var r = Math.hypot(p.x - state.pending.cx, p.y - state.pending.cy);
+        var c = state.pending;
+        state.pending = null;
+        addZone(c.cx, c.cy, r);
+      }
+      return;
+    }
+  });
+
+  overlay.addEventListener("pointermove", function(e){
+    if(!state.img) return;
+    var p = clientToImage(e.clientX, e.clientY);
+    if(!p) return;
+
+    if(state.drag){
+      var d = state.drag;
+      if(d.type === "calib" && state.calib){
+        if(d.part === "center"){
+          state.calib.cx = p.x; state.calib.cy = p.y;
+        } else {
+          state.calib.r = Math.max(5, Math.hypot(p.x - state.calib.cx, p.y - state.calib.cy));
+        }
+        applyCalibration();
+        updateAll();
+      } else if(d.type === "zone" && state.zones[d.index]){
+        var z = state.zones[d.index];
+        if(d.part === "center"){
+          z.cx = p.x; z.cy = p.y;
+        } else {
+          z.r = Math.max(2, Math.hypot(p.x - z.cx, p.y - z.cy));
+        }
+        updateAll();
+      }
+      return;
+    }
+
+    if(state.pending){
+      state.hover = p;
+      draw();
+    }
+  });
+
+  overlay.addEventListener("pointerup", function(e){
+    if(state.drag){
+      var d = state.drag;
+      state.drag = null;
+      if(d.type === "calib"){
+        applyCalibration();
+        updateAll();
+        if(state.calib){
+          var dishMm = parseFloat($("dishMm").value) || 90;
+          toast("已校準：" + dishMm + " mm = " + Math.round(state.calib.r * 2) + " px");
+        }
+      }
+    }
+  });
+
+  /* ---------------- pan (drag when zoomed) ---------------- */
+  stage.addEventListener("pointerdown", function(e){
+    if(!state.img) return;
+    if(e.target !== stage) return; // only empty stage area
+    state.panning = true;
+    state.panStart = {x: e.clientX, y: e.clientY};
+    state.scrollStart = {left: stage.scrollLeft, top: stage.scrollTop};
+    plateWrap.classList.add("panning");
+  });
+  window.addEventListener("pointermove", function(e){
+    if(!state.panning) return;
+    stage.scrollLeft = state.scrollStart.left - (e.clientX - state.panStart.x);
+    stage.scrollTop = state.scrollStart.top - (e.clientY - state.panStart.y);
+  });
+  window.addEventListener("pointerup", function(){
+    state.panning = false;
+    plateWrap.classList.remove("panning");
+  });
+
+  /* ---------------- pinch zoom ---------------- */
+  var activePointers = {};
+  overlay.addEventListener("pointerdown", function(e){
+    activePointers[e.pointerId] = {x: e.clientX, y: e.clientY};
+    if(Object.keys(activePointers).length === 2){
+      var pts = Object.values(activePointers);
+      state.pinch = {
+        dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+        zoom: state.zoom,
+        mid: {x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2}
+      };
+      state.pending = null;
+    }
+  });
+  overlay.addEventListener("pointermove", function(e){
+    if(!activePointers[e.pointerId]) return;
+    activePointers[e.pointerId] = {x: e.clientX, y: e.clientY};
+    if(state.pinch && Object.keys(activePointers).length === 2){
+      var pts = Object.values(activePointers);
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if(state.pinch.dist > 0){
+        var nz = state.pinch.zoom * (d / state.pinch.dist);
+        setZoom(nz, state.pinch.mid);
+      }
+    }
+  });
+  function endPointer(e){
+    delete activePointers[e.pointerId];
+    if(Object.keys(activePointers).length < 2) state.pinch = null;
+  }
+  overlay.addEventListener("pointerup", endPointer);
+  overlay.addEventListener("pointercancel", endPointer);
+
+  /* ---------------- mode switching ---------------- */
+  function setMode(m){
+    state.mode = m;
+    state.pending = null;
+    document.querySelectorAll(".mode-btn").forEach(function(b){
+      b.classList.toggle("active", b.dataset.mode === m);
+    });
+    var hints = {
+      zone: "先點抑菌圈圓心，再點圓的邊緣，即可量出直徑與面積。圓心與半徑之後都可以拖曳調整。",
+      calibrate: "點一下畫面出現藍色圓形；拖曳圓心移動、拖曳圓周調整大小，讓圓形貼合培養皿邊緣。"
+    };
+    $("modeHint").textContent = hints[m];
+    $("zonePanel").hidden = (m !== "zone");
+    draw();
+  }
+  document.querySelectorAll(".mode-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setMode(b.dataset.mode); });
+  });
+
+  $("calBtn").addEventListener("click", function(){
+    setMode("calibrate");
+    toast("點一下畫面出現圓形，拖曳圓心與圓周貼合培養皿");
+  });
+
+  /* ---------------- toggles ---------------- */
+  $("labelToggle").addEventListener("change", draw);
+  $("gridToggle").addEventListener("change", draw);
+
+  /* ---------------- results ---------------- */
+  function updateAll(){
+    var hasImg = !!state.img;
+    $("calBtn").disabled = !hasImg;
+    $("pngBtn").disabled = !hasImg;
+    $("csvBtn").disabled = !hasImg;
+    $("copyBtn").disabled = !hasImg;
+    $("undoBtn").disabled = !state.history.length;
+    $("clearBtn").disabled = !hasImg || (!state.zones.length && !state.calib);
+
+    // scale readout
+    if(hasImg){
+      var ppm = effectivePxPerMm();
+      $("scaleVal").textContent = ppm.toFixed(2) + " px/mm";
+      $("calState").textContent = state.calibrated ? "已校準" : "未校準（估算）";
+      $("calState").style.color = state.calibrated ? "var(--teal)" : "var(--amber)";
+    } else {
+      $("scaleVal").textContent = "—";
+      $("calState").textContent = "未校準";
+      $("calState").style.color = "";
+    }
+
+    // zones
+    var zc = state.zones.length;
+    $("zoneCount").textContent = zc;
+    if(zc){
+      var diams = state.zones.map(function(z){ return mm(z.r * 2); });
+      var areas = diams.map(function(d){ return Math.PI * Math.pow(d / 2, 2); });
+      var avgD = diams.reduce(function(a,b){ return a+b; }, 0) / zc;
+      var avgA = areas.reduce(function(a,b){ return a+b; }, 0) / zc;
+      var maxA = Math.max.apply(null, areas);
+      $("zoneAvg").innerHTML = avgD.toFixed(1) + '<small> mm</small>';
+      $("zoneAreaAvg").innerHTML = avgA.toFixed(1) + '<small> mm²</small>';
+      $("zoneAreaMax").innerHTML = maxA.toFixed(1) + '<small> mm²</small>';
+    } else {
+      $("zoneAvg").textContent = "—";
+      $("zoneAreaAvg").textContent = "—";
+      $("zoneAreaMax").textContent = "—";
+    }
+
+    // zone list
+    var list = $("zoneList");
+    list.innerHTML = "";
+    var disc = parseFloat($("discMm").value) || 0;
+    state.zones.forEach(function(z, i){
+      var d = mm(z.r * 2);
+      var area = Math.PI * Math.pow(d / 2, 2);
+      var width = disc > 0 ? Math.max(0, (d - disc) / 2) : null;
+      var row = document.createElement("div");
+      row.className = "zone-row";
+      var vals = "Ø" + d.toFixed(1) + " mm · " + area.toFixed(1) + " mm²";
+      if(width !== null) vals += " · 圈寬 " + width.toFixed(1) + " mm";
+      row.innerHTML = '<span class="idx">' + (i + 1) + '</span>' +
+        '<span class="vals">' + vals + '</span>' +
+        '<button type="button" class="del" title="刪除" data-i="' + i + '">✕</button>';
+      list.appendChild(row);
+    });
+    list.querySelectorAll(".del").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = parseInt(btn.dataset.i, 10);
+        pushHistory();
+        state.zones.splice(i, 1);
+        updateAll();
+      });
+    });
+
+    draw();
+  }
+
+  ["discMm","dishMm"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      if(id === "dishMm" && state.calib){
+        applyCalibration();
+      }
+      updateAll();
+    });
+  });
+
+  /* ---------------- undo / clear ---------------- */
+  $("undoBtn").addEventListener("click", undo);
+  $("clearBtn").addEventListener("click", function(){
+    pushHistory();
+    state.zones = [];
+    state.calib = null;
+    state.calibrated = false;
+    state.pxPerMm = 0;
+    state.pending = null;
+    updateAll();
+    toast("已清除所有量測");
+  });
+
+  document.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){
+      e.preventDefault();
+      undo();
+    }
+  });
+
+  /* ---------------- export ---------------- */
+  function buildSummary(){
+    var lines = [];
+    lines.push("培養皿抑菌圈面積計算器 — 量測摘要");
+    lines.push("比例：" + effectivePxPerMm().toFixed(2) + " px/mm" + (state.calibrated ? "（已校準）" : "（未校準，以影像寬度 90mm 估算）"));
+    lines.push("抑菌圈數：" + state.zones.length);
+    var disc = parseFloat($("discMm").value) || 0;
+    state.zones.forEach(function(z, i){
+      var d = mm(z.r * 2);
+      var area = Math.PI * Math.pow(d / 2, 2);
+      var s = "  #" + (i + 1) + " 直徑 " + d.toFixed(1) + " mm，面積 " + area.toFixed(1) + " mm²";
+      if(disc > 0) s += "，圈寬 " + Math.max(0, (d - disc) / 2).toFixed(1) + " mm";
+      lines.push(s);
+    });
+    return lines.join("\n");
+  }
+
+  $("copyBtn").addEventListener("click", function(){
+    var text = buildSummary();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("已複製量測摘要"); },
+        function(){ fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("已複製量測摘要"); }
+    catch(e){ toast("複製失敗，請手動選取"); }
+    document.body.removeChild(ta);
+  }
+
+  $("csvBtn").addEventListener("click", function(){
+    var rows = [["type","index","diameter_mm","area_mm2","zone_width_mm"]];
+    var disc = parseFloat($("discMm").value) || 0;
+    state.zones.forEach(function(z, i){
+      var d = mm(z.r * 2);
+      var area = Math.PI * Math.pow(d / 2, 2);
+      var width = disc > 0 ? Math.max(0, (d - disc) / 2) : "";
+      rows.push(["zone", i + 1, d.toFixed(2), area.toFixed(2), width === "" ? "" : width.toFixed(2)]);
+    });
+    var csv = rows.map(function(r){ return r.join(","); }).join("\n");
+    downloadBlob(csv, "text/csv;charset=utf-8", "inhibition-zone-measurements.csv");
+    toast("已下載 CSV");
+  });
+
+  $("pngBtn").addEventListener("click", function(){
+    if(!state.img) return;
+    var c = document.createElement("canvas");
+    c.width = state.imgW; c.height = state.imgH;
+    var g = c.getContext("2d");
+    g.drawImage(state.img, 0, 0);
+    // reuse draw logic by temporarily drawing onto this canvas
+    var oldCtx = ctx;
+    ctx = g;
+    draw();
+    ctx = oldCtx;
+    c.toBlob(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "inhibition-zone-annotated.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      toast("已下載標註圖");
+    }, "image/png");
+  });
+
+  function downloadBlob(content, type, filename){
+    var blob = new Blob([content], {type: type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* ---------------- resize ---------------- */
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if(state.img) layout();
+    }, 120);
+  });
+
+  /* ---------------- init ---------------- */
+  setMode("zone");
+  updateAll();
+
+})();
+</script>
+</body>
+</html>
