@@ -1277,6 +1277,46 @@
       color: var(--primary);
     }
 
+    .footer-meta {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .visit-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+    }
+
+    .visit-counter .visit-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0.75;
+      flex: none;
+    }
+
+    .visit-counter .visit-num {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 0.8rem;
+    }
+
+    .visit-counter[hidden] {
+      display: none;
+    }
+
     /* ==================== 通用彈窗 Modal & 圖鑑燈箱 ==================== */
     .modal-backdrop {
       position: fixed;
@@ -1853,6 +1893,13 @@
     <div class="container footer-inner">
       <div id="footer-copy">© 2026 阿熊老師的環境生態研究室 (Environmental Ecology Lab, EEL)</div>
       <a href="#top" class="back-to-top">↑ 回到頂部</a>
+    </div>
+    <div class="container footer-meta">
+      <span class="visit-counter" id="visit-counter" hidden>
+        <span class="visit-dot" aria-hidden="true"></span>
+        <span>瀏覽次數</span>
+        <span class="visit-num" id="visit-count">—</span>
+      </span>
     </div>
   </footer>
 
@@ -2512,6 +2559,31 @@
         });
       }, { rootMargin: "-35% 0px -55% 0px" });
       sections.forEach(sec => observer.observe(sec));
+
+      /* ---------- 頁尾瀏覽次數（Abacus 免費計數器，同一分頁工作階段只計一次） ---------- */
+      (function initVisitCounter() {
+        const box = document.getElementById("visit-counter");
+        const num = document.getElementById("visit-count");
+        if (!box || !num) return;
+        const base = "https://abacus.jasoncameron.dev";
+        const ns = "bearhive-bio";
+        const key = "site-visits";
+        let counted = false;
+        try { counted = sessionStorage.getItem("eel-visit-counted") === "1"; } catch (e) {}
+        const url = counted ? `${base}/get/${ns}/${key}` : `${base}/hit/${ns}/${key}`;
+        fetch(url, { cache: "no-store" })
+          .then(r => (r.ok ? r.json() : Promise.reject(new Error("counter " + r.status))))
+          .then(data => {
+            const v = Number(data && data.value);
+            if (!Number.isFinite(v)) throw new Error("bad value");
+            num.textContent = v.toLocaleString("zh-TW");
+            box.hidden = false;
+            if (!counted) {
+              try { sessionStorage.setItem("eel-visit-counted", "1"); } catch (e) {}
+            }
+          })
+          .catch(() => { box.hidden = true; });
+      })();
     })();
   </script>
 </body>
