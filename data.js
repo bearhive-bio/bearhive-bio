@@ -123,7 +123,7 @@ const SITE_DATA = {
       status: "可直接使用", // 可填 "可直接使用" 或 "開發中"
       desc: "輸入採集日期、地點、棲地、學名與採集者，一鍵排版出符合標本館規格的 A4 列印標籤。",
       audience: "標本學／生態調查適用",
-      url: "#" // 範例：日後可改為 "tools/specimen-label.html"
+      url: "tools/specimen-label/index.html"
     },
     {
       id: "tool-diversity",
