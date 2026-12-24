@@ -1,1 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>標本採集標籤產生器｜70 × 46.5 mm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Marcellus&family=Forum&family=Julius+Sans+One&family=Cormorant+SC:wght@400;600&family=Questrial&family=Jost:wght@300;400;500;700&family=Poppins:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --serif:"Noto Serif TC",Georgia,"Times New Roman","Songti TC",serif;
+  --sans:"Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+  --font-header:"Cinzel Decorative","Copperplate","Noto Serif TC",Georgia,serif;
+  --header-weight:400;
+  --field-weight:400;
+  --common-weight:400;
+  --common-size:5.6pt;
+  --serial-size:4.6pt;
+  --font-field:"Questrial","Century Gothic","Jost","Noto Sans TC",Arial,sans-serif;
+  --font-common:"Noto Sans TC","Noto Sans","Jost","Poppins",sans-serif;
+  --ink:#141414;
+  --paper:#f4f1e8;
+  --card:#fffdf8;
+  --line:#d8d2c2;
+  --muted:#6b6558;
+  --accent:#2f4a3a;
+  --warn:#a33a2a;
+  --warn-bg:#fbf0ec;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:22px}
+header.top h1{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;margin:0;line-height:1.2}
+header.top .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.badge{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:12px;letter-spacing:.06em;font-family:var(--sans);white-space:nowrap}
 
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:9px 18px;font-family:var(--sans);font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 16px;font-family:var(--sans);font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#000}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.btn.ghost:hover{background:var(--line);color:var(--ink)}
+.spacer{flex:1}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel h2{font-family:var(--serif);font-size:17px;font-weight:600;margin:0 0 14px;letter-spacing:.02em}
+.panel h2 .en{font-family:var(--sans);font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.08em;margin-left:8px;text-transform:uppercase}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.02em}
+.field label b{color:var(--ink);font-weight:500}
+.field input,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;
+  padding:8px 10px;font-family:var(--sans);font-size:14px;color:var(--ink);
+}
+.field textarea{resize:vertical;min-height:64px}
+.field input:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.field .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+.preview-panel{position:sticky;top:16px}
+.preview-stage{width:calc(70mm * 1.72);height:calc(46.5mm * 1.72);margin:0 auto 6px;position:relative}
+.preview-stage .label{transform:scale(1.72);transform-origin:top left}
+@media(max-width:520px){
+  .preview-stage{width:calc(70mm * 1.12);height:calc(46.5mm * 1.12)}
+  .preview-stage .label{transform:scale(1.12)}
+}
+.preview-caption{text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:12px}
+
+.warnings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.warnings li{background:var(--warn-bg);border-left:3px solid var(--warn);color:var(--warn);font-size:12.5px;padding:7px 10px;border-radius:0 6px 6px 0;line-height:1.45}
+.warnings li.ok{background:#eef4ee;border-left-color:var(--accent);color:var(--accent)}
+.warnings:empty{display:none}
+
+/* ---------- the label itself ---------- */
+.label{
+  position:relative;width:70mm;height:46.5mm;background:#fff;color:#000;
+  overflow:hidden;font-family:var(--sans);line-height:1;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.label .frame{position:absolute;inset:0;width:100%;height:100%;display:block}
+.label .lbl-header{position:absolute;top:1.9mm;left:14mm;right:14mm;text-align:center;font-family:var(--font-header);font-weight:var(--header-weight);font-size:5pt;letter-spacing:.02em;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden}
+.label .lbl-serial{position:absolute;top:3.4mm;right:3.2mm;max-width:13mm;text-align:right;font-family:var(--font-field);font-weight:var(--field-weight);font-size:var(--serial-size);line-height:1.1;white-space:nowrap;overflow:hidden}
+.label .lbl-sci{position:absolute;top:6.4mm;left:3.2mm;right:3.2mm;text-align:center;font-family:var(--font-header);font-style:italic;font-size:13pt;line-height:1.05;white-space:nowrap;overflow:hidden}
+.label .lbl-family{position:absolute;top:12.2mm;left:3.2mm;right:3.2mm;text-align:center;font-family:var(--font-field);font-weight:var(--field-weight);font-size:5pt;line-height:1.1;white-space:nowrap;overflow:hidden}
+.label .lbl-common{position:absolute;top:15.4mm;left:3.2mm;right:3.2mm;text-align:center;font-family:var(--font-common);font-weight:var(--common-weight);font-size:var(--common-size);line-height:1.1;white-space:nowrap;overflow:hidden}
+.label .lbl-fields{position:absolute;top:19.4mm;left:3.2mm;right:3.2mm;bottom:2.2mm;font-family:var(--font-field);font-weight:var(--field-weight);font-size:5pt;line-height:3.5mm}
+.label .lbl-line{height:3.5mm;white-space:nowrap;overflow:hidden}
+.label .lbl-line.notes{height:auto;white-space:pre-wrap;overflow:visible}
+.label .is-overflow{outline:0.35mm dashed #c0392b;outline-offset:0.2mm}
+
+/* ---------- multi table ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.multi{border-collapse:collapse;width:100%;min-width:1280px;font-size:13px}
+table.multi th{background:#f0ece0;font-weight:500;font-size:11.5px;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+table.multi td{border-bottom:1px solid #eee9dc;padding:4px 4px;vertical-align:middle}
+table.multi tr:last-child td{border-bottom:0}
+table.multi tr.sel td{background:#f3f7f2}
+table.multi input{width:100%;min-width:96px;border:1px solid transparent;border-radius:5px;padding:6px 7px;font-family:var(--sans);font-size:13px;background:transparent}
+table.multi input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff;border-color:var(--accent)}
+table.multi td.pick{width:34px;text-align:center}
+table.multi td.del{width:34px;text-align:center}
+table.multi .rowdel{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:4px 6px;border-radius:5px}
+table.multi .rowdel:hover{background:var(--warn-bg);color:var(--warn)}
+.multi-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.multi-note{font-size:12px;color:var(--muted)}
+
+.a4-wrap{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.a4-scaler{position:relative;overflow:hidden;margin:0 auto}
+.a4-inner{transform-origin:top left}
+.a4-page{width:210mm;height:297mm;background:#fff;position:relative;box-shadow:0 2px 14px rgba(0,0,0,.12);margin-bottom:14px;overflow:hidden}
+.a4-page .print-label{position:absolute;width:70mm;height:46.5mm}
+.a4-page .crop{position:absolute;width:2mm;height:2mm;pointer-events:none}
+.a4-page .crop.c1{left:-2mm;top:-2mm;border-top:.2mm solid #000;border-left:.2mm solid #000}
+.a4-page .crop.c2{right:-2mm;top:-2mm;border-top:.2mm solid #000;border-right:.2mm solid #000}
+.a4-page .crop.c3{left:-2mm;bottom:-2mm;border-bottom:.2mm solid #000;border-left:.2mm solid #000}
+.a4-page .crop.c4{right:-2mm;bottom:-2mm;border-bottom:.2mm solid #000;border-right:.2mm solid #000}
+
+/* ---------- print ---------- */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  .print-page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+  .print-page:last-child{page-break-after:auto;break-after:auto}
+  .print-label{position:absolute;width:70mm;height:46.5mm}
+  .crop{position:absolute;width:2mm;height:2mm}
+  .crop.c1{left:-2mm;top:-2mm;border-top:.2mm solid #000;border-left:.2mm solid #000}
+  .crop.c2{right:-2mm;top:-2mm;border-top:.2mm solid #000;border-right:.2mm solid #000}
+  .crop.c3{left:-2mm;bottom:-2mm;border-bottom:.2mm solid #000;border-left:.2mm solid #000}
+  .crop.c4{right:-2mm;bottom:-2mm;border-bottom:.2mm solid #000;border-right:.2mm solid #000}
+}
+
+/* ---------- help ---------- */
+.help{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.help h2{font-family:var(--serif);font-size:19px;margin:0 0 14px;font-weight:600}
+.help h3{font-family:var(--serif);font-size:15px;margin:18px 0 6px;font-weight:600}
+.help ol,.help ul{margin:0;padding-left:22px}
+.help li{margin-bottom:5px;font-size:14px}
+.help code{background:#efeade;border-radius:4px;padding:1px 5px;font-size:12.5px}
+.help .tip{background:#eef4ee;border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:14px}
+footer.foot{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+.font-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.font-row select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;font-family:var(--sans);font-size:13px;color:var(--ink)}
+.font-row.sub{border-bottom:0;padding-bottom:0;margin-top:-4px}
+.sub-head{font-size:12.5px;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}
+@media(max-width:760px){.font-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>標本採集標籤產生器</h1>
+      <div class="sub">Specimen Label Generator · 學生與老師皆可使用 · 資料只留在你的瀏覽器</div>
+    </div>
+    <span class="badge">標籤 70 × 46.5 mm</span>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="輸入模式">
+      <button id="btnSingle" aria-pressed="true">一次一張</button>
+      <button id="btnMulti" aria-pressed="false">一次多筆</button>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn" id="btnImport">匯入 CSV</button>
+    <input type="file" id="fileImport" accept=".csv,text/csv" hidden>
+    <button class="btn" id="btnCsv">匯出 CSV</button>
+    <button class="btn" id="btnPng">下載 PNG</button>
+    <button class="btn primary" id="btnPrint">列印 / 存成 PDF</button>
+  </div>
+
+  <!-- ============ SINGLE ============ -->
+  <div id="singlePanel">
+    <div class="layout">
+      <section class="panel">
+        <h2>標籤資料<span class="en">Fields</span></h2>
+        <div class="font-row">
+          <div class="field">
+            <label><b>館名字體</b>（header）</label>
+            <select id="fontHeader">
+              <option value="header-cinzeldeco" selected>Cinzel Decorative（雕刻感襯線）</option>
+              <option value="header-marcellus">Marcellus（古典襯線）</option>
+              <option value="header-forum">Forum（羅馬碑刻襯線）</option>
+              <option value="header-julius">Julius Sans One（細幾何大寫）</option>
+              <option value="header-cormorantsc">Cormorant SC（小型大寫襯線）</option>
+              <option value="header-copperplate">Copperplate（系統字，沒有時退回相近字體）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><b>下方欄位字體</b>（編號、科名、採集者…）</label>
+            <select id="fontField">
+              <option value="field-questrial" selected>Questrial（Century Gothic 風格）</option>
+              <option value="field-jost">Jost（幾何無襯線）</option>
+              <option value="field-poppins">Poppins（圓潤幾何）</option>
+              <option value="field-century">Century Gothic（系統字體）</option>
+              <option value="field-notosans">Noto Sans TC（中文黑體）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><b>中文俗名字體</b>（Common Name）</label>
+            <select id="fontCommon">
+              <option value="common-notosans" selected>Noto Sans TC（黑體）</option>
+              <option value="common-jost">Jost（幾何無襯線）</option>
+              <option value="common-poppins">Poppins（圓潤幾何）</option>
+              <option value="common-questrial">Questrial（Century Gothic 風格）</option>
+              <option value="common-system">系統黑體（PingFang / 微軟正黑）</option>
+            </select>
+          </div>
+        </div>
+        <div class="font-row">
+          <div class="field">
+            <label><b>英文字重</b>（館名與下方欄位）</label>
+            <select id="fontWeight">
+              <option value="300">細體 300</option>
+              <option value="400" selected>標準 400</option>
+              <option value="500">中等 500</option>
+              <option value="600">半粗 600</option>
+              <option value="700">粗體 700</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><b>編號字級</b>（Formal Serial Number）</label>
+            <select id="serialSize">
+              <option value="4.0">4.0 pt（小）</option>
+              <option value="4.6" selected>4.6 pt（預設）</option>
+              <option value="5.2">5.2 pt（中）</option>
+              <option value="5.8">5.8 pt（大）</option>
+            </select>
+          </div>
+        </div>
+        <div class="sub-head">中文俗名微調（Common Name）</div>
+        <div class="font-row sub">
+          <div class="field">
+            <label><b>中文俗名字重</b>（Common Name）</label>
+            <select id="commonWeight">
+              <option value="300">細體 300</option>
+              <option value="400" selected>標準 400</option>
+              <option value="500">中等 500</option>
+              <option value="700">粗體 700</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><b>中文俗名字級</b>（Common Name）</label>
+            <select id="commonSize">
+              <option value="4.0">4.0 pt（小）</option>
+              <option value="4.6">4.6 pt</option>
+              <option value="5.2">5.2 pt（中）</option>
+              <option value="5.6" selected>5.6 pt（預設）</option>
+              <option value="5.8">5.8 pt（大）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label><b>館名 header</b>（置中、全大寫）</label>
+          <input id="f_museum" type="text" value="TAIPEI HUAXING HIGH SCHOOL MUSEUM" placeholder="TAIPEI HUAXING HIGH SCHOOL MUSEUM">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label><b>Formal Serial Number</b>（右上角）</label>
+            <input id="f_serial" type="text" placeholder="BHB-2026-0001">
+          </div>
+          <div class="field">
+            <label><b>Date</b>（格式 2026-12-23）</label>
+            <input id="f_date" type="text" placeholder="2026-12-23">
+          </div>
+        </div>
+        <div class="field">
+          <label><b>Scientific Name</b>（置中最大字，自動斜體）</label>
+          <input id="f_scientificName" type="text" placeholder="Homo sapiens">
+          <div class="hint">雙名法：屬名大寫開頭、種小名小寫，例如 <i>Homo sapiens</i>。只給提示，不會擋你產生。</div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label><b>Family</b>（科名）</label>
+            <input id="f_family" type="text" placeholder="Hominidae">
+          </div>
+          <div class="field">
+            <label><b>Common Name</b>（俗名，主要填中文）</label>
+            <input id="f_commonName" type="text" placeholder="智人">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label><b>Collector</b>（採集者）</label>
+            <input id="f_collector" type="text" placeholder="王小明">
+          </div>
+          <div class="field">
+            <label><b>Determiner</b>（鑑定者）</label>
+            <input id="f_determiner" type="text" placeholder="王小明">
+          </div>
+        </div>
+        <div class="field">
+          <label><b>Location</b>（地點）</label>
+          <input id="f_location" type="text" placeholder="台北市北投區">
+        </div>
+        <div class="field">
+          <label><b>Habitat</b>（棲地）</label>
+          <input id="f_habitat" type="text" placeholder="低海拔闊葉林">
+        </div>
+        <div class="field">
+          <label><b>Notes</b>（備註）</label>
+          <textarea id="f_notes" placeholder="葉片標本，乾燥保存"></textarea>
+        </div>
+      </section>
+
+      <section class="panel preview-panel">
+        <h2>即時預覽<span class="en">Live preview</span></h2>
+        <div class="preview-stage"><div id="previewSingle"></div></div>
+        <div class="preview-caption">實際尺寸 70 × 46.5 mm（預覽放大顯示）</div>
+        <ul class="warnings" id="warnSingle"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ MULTI ============ -->
+  <div id="multiPanel" hidden>
+    <section class="panel">
+      <h2>多筆資料<span class="en">Batch table</span></h2>
+      <div class="table-wrap">
+        <table class="multi">
+          <thead>
+            <tr>
+              <th></th>
+              <th>館名 header</th>
+              <th>Serial Number</th>
+              <th>Scientific Name</th>
+              <th>Family</th>
+              <th>Common Name</th>
+              <th>Collector</th>
+              <th>Date</th>
+              <th>Determiner</th>
+              <th>Location</th>
+              <th>Habitat</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="multiBody"></tbody>
+        </table>
+      </div>
+      <div class="multi-actions">
+        <button class="btn" id="btnAddRow">＋ 新增一筆</button>
+        <button class="btn ghost" id="btnA4">整頁 A4 預覽</button>
+        <span class="multi-note">點表格任一列即可在下方預覽該筆；每頁 A4 排 10 張（2 欄 × 5 列）。</span>
+      </div>
+      <div class="a4-wrap" id="a4Wrap" hidden>
+        <div class="a4-scaler" id="a4Scaler"><div class="a4-inner" id="a4Inner"></div></div>
+      </div>
+    </section>
+
+    <div class="layout" style="margin-top:20px">
+      <section class="panel preview-panel" style="position:static">
+        <h2>目前選取的那一筆<span class="en">Selected label</span></h2>
+        <div class="preview-stage"><div id="previewMulti"></div></div>
+        <div class="preview-caption">實際尺寸 70 × 46.5 mm（預覽放大顯示）</div>
+        <ul class="warnings" id="warnMulti"></ul>
+      </section>
+      <section class="panel">
+        <h2>批次小提醒<span class="en">Batch notes</span></h2>
+        <ul class="warnings" id="warnBatch"></ul>
+        <div class="multi-note" style="margin-top:12px">
+          匯出 CSV 時會輸出全部列，欄位順序與標籤由上到下相同：<br>
+          館名、編號、學名、科名、俗名、採集者、日期、鑑定者、地點、棲地、備註。
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ HELP ============ -->
+  <section class="help">
+    <h2>使用說明</h2>
+    <h3>1. 填資料</h3>
+    <ol>
+      <li><b>一次一張</b>：左邊填欄位，右邊標籤即時更新。所有欄位都可以留空，沒有必填。</li>
+      <li><b>一次多筆</b>：在表格逐列輸入，點某一列即可在下方預覽該筆；按「＋ 新增一筆」增加列。</li>
+      <li>學名會自動以斜體顯示。學名格式（屬名大寫、種小名小寫）只會出現提示，不會阻止你輸出。</li>
+      <li>欄位太長時不會自動截斷，預覽旁會出現紅色警告，請自行縮短內容。</li>
+    </ol>
+    <h3>2. 字體選擇</h3>
+    <ul>
+      <li>「標籤資料」最上方有三個字體下拉選單：<b>館名字體</b>（預設 Cinzel Decorative；另有 Marcellus、Forum、Julius Sans One、Cormorant SC、Copperplate 系統字）、<b>下方欄位字體</b>（預設 Questrial，Century Gothic 風格）、<b>中文俗名字體</b>（預設 Noto Sans TC 黑體）。</li>
+      <li>下方另有兩個微調選單：<b>英文字重</b>（300–700，套用到館名與下方欄位）與<b>編號字級</b>（4.0–5.8 pt）。</li>
+      <li>再往下是獨立的「中文俗名微調」區塊：<b>中文俗名字重</b>（300 / 400 / 500 / 700）與<b>中文俗名字級</b>（4.0–5.8 pt，預設 5.6 pt）。</li>
+      <li>選了會即時套用到預覽、A4 排版、列印與 PNG 下載；學名會沿用館名字體並自動斜體。</li>
+      <li>字體由 Google Fonts 載入，第一次開啟需要網路；若離線會退回系統相近字體。</li>
+    </ul>
+    <h3>3. 匯出 CSV / 匯入 CSV</h3>
+    <ul>
+      <li>「匯出 CSV」會下載 UTF-8 BOM 的 CSV，Excel 可直接開啟，欄位順序與標籤相同。</li>
+      <li>「匯入 CSV」請使用相同欄位順序（第一列可為標題列，會自動略過）。</li>
+    </ul>
+    <h3>4. 列印 / 存成 PDF</h3>
+    <ol>
+      <li>按「列印 / 存成 PDF」，在列印視窗把目的地選成「另存為 PDF」。</li>
+      <li>紙張選 A4、邊界選「無」、縮放 100%，並關閉「頁首及頁尾」。</li>
+      <li>每頁固定 10 張（2 欄 × 5 列），四角附裁切線。</li>
+    </ol>
+    <h3>5. 下載 PNG</h3>
+    <ul>
+      <li>「下載 PNG」會輸出目前這一張標籤（300 dpi 左右），適合貼到簡報或文件。</li>
+    </ul>
+    <div class="tip">這個工具完全在瀏覽器裡運作，你輸入的資料不會上傳到任何伺服器；重新整理頁面後資料會清空，請記得先匯出 CSV 保存。</div>
+  </section>
+
+  <footer class="foot">標本採集標籤產生器 · 70 × 46.5 mm · 純黑白標本標籤樣式</footer>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var FIELDS = [
+    {key:"museum", zh:"館名"},
+    {key:"serial", zh:"編號"},
+    {key:"scientificName", zh:"學名"},
+    {key:"family", zh:"科名"},
+    {key:"commonName", zh:"俗名"},
+    {key:"collector", zh:"採集者"},
+    {key:"date", zh:"日期"},
+    {key:"determiner", zh:"鑑定者"},
+    {key:"location", zh:"地點"},
+    {key:"habitat", zh:"棲地"},
+    {key:"notes", zh:"備註"}
+  ];
+  var DEFAULT_MUSEUM = "TAIPEI HUAXING HIGH SCHOOL MUSEUM";
+
+  function emptyRow(){
+    var o = {};
+    FIELDS.forEach(function(f){ o[f.key] = ""; });
+    o.museum = DEFAULT_MUSEUM;
+    return o;
+  }
+
+  var FONT_STACKS = {
+    header: {
+      "header-cinzeldeco": '"Cinzel Decorative", "Copperplate", "Noto Serif TC", Georgia, serif',
+      "header-marcellus": '"Marcellus", "Copperplate", "Noto Serif TC", Georgia, serif',
+      "header-forum": '"Forum", "Copperplate", "Noto Serif TC", Georgia, serif',
+      "header-julius": '"Julius Sans One", "Copperplate", "Noto Serif TC", Georgia, serif',
+      "header-cormorantsc": '"Cormorant SC", "Copperplate", "Noto Serif TC", Georgia, serif',
+      "header-copperplate": '"Copperplate", "Cinzel Decorative", "Noto Serif TC", Georgia, serif'
+    },
+    field: {
+      "field-questrial": '"Questrial", "Century Gothic", "Jost", "Noto Sans TC", Arial, sans-serif',
+      "field-jost": '"Jost", "Century Gothic", "Questrial", "Noto Sans TC", Arial, sans-serif',
+      "field-poppins": '"Poppins", "Century Gothic", "Noto Sans TC", Arial, sans-serif',
+      "field-century": '"Century Gothic", "Questrial", "Noto Sans TC", Arial, sans-serif',
+      "field-notosans": '"Noto Sans TC", "Helvetica Neue", Arial, sans-serif'
+    },
+    common: {
+      "common-notosans": '"Noto Sans TC", "Noto Sans", "Jost", "Poppins", sans-serif',
+      "common-jost": '"Jost", "Noto Sans TC", "Poppins", sans-serif',
+      "common-poppins": '"Poppins", "Noto Sans TC", "Jost", sans-serif',
+      "common-questrial": '"Questrial", "Noto Sans TC", "Jost", sans-serif',
+      "common-system": '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif'
+    }
+  };
+
+  var state = {
+    mode: "single",
+    single: emptyRow(),
+    rows: [emptyRow()],
+    selected: 0,
+    a4Open: false,
+    fonts: { header: "header-cinzeldeco", field: "field-questrial", common: "common-notosans" },
+    weight: "400",
+    commonWeight: "400",
+    commonSize: "5.6",
+    serialSize: "4.6"
+  };
+
+  function applyFonts(){
+    var root = document.documentElement.style;
+    root.setProperty("--font-header", FONT_STACKS.header[state.fonts.header]);
+    root.setProperty("--font-field", FONT_STACKS.field[state.fonts.field]);
+    root.setProperty("--font-common", FONT_STACKS.common[state.fonts.common]);
+    root.setProperty("--header-weight", state.weight);
+    root.setProperty("--field-weight", state.weight);
+    root.setProperty("--common-weight", state.commonWeight);
+    root.setProperty("--common-size", state.commonSize + "pt");
+    root.setProperty("--serial-size", state.serialSize + "pt");
+  }
+
+  var weightSel = document.getElementById("fontWeight");
+  if(weightSel){
+    weightSel.value = state.weight;
+    weightSel.addEventListener("change", function(){
+      state.weight = weightSel.value;
+      applyFonts();
+      if(state.mode === "single") renderSingle();
+      else { renderMultiPreview(); if(state.a4Open) renderA4(); }
+    });
+  }
+  var serialSel = document.getElementById("serialSize");
+  if(serialSel){
+    serialSel.value = state.serialSize;
+    serialSel.addEventListener("change", function(){
+      state.serialSize = serialSel.value;
+      applyFonts();
+      if(state.mode === "single") renderSingle();
+      else { renderMultiPreview(); if(state.a4Open) renderA4(); }
+    });
+  }
+  var commonWeightSel = document.getElementById("commonWeight");
+  if(commonWeightSel){
+    commonWeightSel.value = state.commonWeight;
+    commonWeightSel.addEventListener("change", function(){
+      state.commonWeight = commonWeightSel.value;
+      applyFonts();
+      if(state.mode === "single") renderSingle();
+      else { renderMultiPreview(); if(state.a4Open) renderA4(); }
+    });
+  }
+  var commonSizeSel = document.getElementById("commonSize");
+  if(commonSizeSel){
+    commonSizeSel.value = state.commonSize;
+    commonSizeSel.addEventListener("change", function(){
+      state.commonSize = commonSizeSel.value;
+      applyFonts();
+      if(state.mode === "single") renderSingle();
+      else { renderMultiPreview(); if(state.a4Open) renderA4(); }
+    });
+  }
+
+  ["header", "field", "common"].forEach(function(kind){
+    var sel = document.getElementById("font" + kind.charAt(0).toUpperCase() + kind.slice(1));
+    if(!sel) return;
+    sel.value = state.fonts[kind];
+    sel.addEventListener("change", function(){
+      state.fonts[kind] = sel.value;
+      applyFonts();
+      if(state.mode === "single") renderSingle();
+      else { renderMultiPreview(); if(state.a4Open) renderA4(); }
+    });
+  });
+  applyFonts();
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+    });
+  }
+
+  function labelHTML(d){
+    return '<div class="label">' +
+      '<svg class="frame" viewBox="0 0 700 465" preserveAspectRatio="none" aria-hidden="true">' +
+        '<rect x="12" y="12" width="676" height="441" rx="15" fill="none" stroke="#000" stroke-width="8"/>' +
+        '<circle cx="12" cy="12" r="9" fill="#000"/><circle cx="688" cy="12" r="9" fill="#000"/>' +
+        '<circle cx="12" cy="453" r="9" fill="#000"/><circle cx="688" cy="453" r="9" fill="#000"/>' +
+      '</svg>' +
+      '<div class="lbl-header chk" data-name="館名">' + esc(d.museum) + '</div>' +
+      '<div class="lbl-serial chk" data-name="編號">' + esc(d.serial) + '</div>' +
+      '<div class="lbl-sci chk" data-name="學名">' + esc(d.scientificName) + '</div>' +
+      '<div class="lbl-family chk" data-name="科名">Family : ' + esc(d.family) + '</div>' +
+      '<div class="lbl-common chk" data-name="俗名">' + esc(d.commonName) + '</div>' +
+      '<div class="lbl-fields">' +
+        '<div class="lbl-line chk" data-name="採集者">Collector : ' + esc(d.collector) + '</div>' +
+        '<div class="lbl-line chk" data-name="日期">Date : ' + esc(d.date) + '</div>' +
+        '<div class="lbl-line chk" data-name="鑑定者">Determiner : ' + esc(d.determiner) + '</div>' +
+        '<div class="lbl-line chk" data-name="地點">Location : ' + esc(d.location) + '</div>' +
+        '<div class="lbl-line chk" data-name="棲地">Habitat : ' + esc(d.habitat) + '</div>' +
+        '<div class="lbl-line notes chk" data-name="備註">Notes : ' + esc(d.notes) + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ---------- validation ---------- */
+  function checkSciName(v){
+    var s = (v || "").trim();
+    if(!s) return [];
+    var msgs = [];
+    var tokens = s.split(/\s+/);
+    var genus = tokens[0];
+    if(tokens.length === 1){
+      msgs.push("學名通常為雙名法：屬名 + 種小名（例如 Homo sapiens）");
+    }
+    if(!/^[A-Z][a-z]+$/.test(genus) && !/^×/.test(genus)){
+      if(/^[a-z]/.test(genus)) msgs.push("屬名應以大寫字母開頭（例如 Homo）");
+      else if(/^[A-Z]{2,}/.test(genus)) msgs.push("屬名只有第一個字母大寫，其餘小寫（例如 Homo）");
+      else msgs.push("屬名格式建議為大寫開頭、其餘小寫（例如 Homo）");
+    }
+    if(tokens.length >= 2){
+      var sp = tokens[1];
+      if(["sp.","spp.","cf.","aff."].indexOf(sp) === -1){
+        if(!/^[a-z][a-z-]*$/.test(sp)) msgs.push("種小名應全部小寫（例如 sapiens）");
+      }
+    }
+    return msgs;
+  }
+
+  function checkDate(v){
+    var s = (v || "").trim();
+    if(!s) return [];
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return ["日期建議格式為 2026-12-23（年-月-日）"];
+    return [];
+  }
+
+  function collectWarnings(labelEl, d){
+    var out = [];
+    if(!labelEl) return out;
+    var lr = labelEl.getBoundingClientRect();
+    if(!lr.width) return out;
+    var mm = lr.width / 70;
+    var seen = {};
+    function add(msg){
+      if(!seen[msg]){ seen[msg] = true; out.push(msg); }
+    }
+    labelEl.querySelectorAll(".chk").forEach(function(el){
+      el.classList.remove("is-overflow");
+      if(el.scrollWidth > el.clientWidth + 1){
+        el.classList.add("is-overflow");
+        add("「" + el.getAttribute("data-name") + "」內容太長，超出標籤寬度，請縮短");
+      }
+      var r = el.getBoundingClientRect();
+      if(r.bottom > lr.bottom - 2.0 * mm){
+        el.classList.add("is-overflow");
+        add("「" + el.getAttribute("data-name") + "」內容超出標籤高度，請縮短");
+      }
+    });
+    checkSciName(d.scientificName).forEach(add);
+    checkDate(d.date).forEach(add);
+    return out;
+  }
+
+  function renderWarnings(ul, list){
+    if(!list.length){
+      ul.innerHTML = '<li class="ok">沒有警告，可以輸出。</li>';
+      return;
+    }
+    ul.innerHTML = list.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("");
+  }
+
+  /* ---------- single ---------- */
+  var singleInputs = {};
+  FIELDS.forEach(function(f){
+    singleInputs[f.key] = document.getElementById("f_" + f.key);
+  });
+
+  function readSingle(){
+    FIELDS.forEach(function(f){
+      state.single[f.key] = singleInputs[f.key].value;
+    });
+  }
+
+  function renderSingle(){
+    var host = document.getElementById("previewSingle");
+    host.innerHTML = labelHTML(state.single);
+    var labelEl = host.querySelector(".label");
+    renderWarnings(document.getElementById("warnSingle"), collectWarnings(labelEl, state.single));
+  }
+
+  FIELDS.forEach(function(f){
+    singleInputs[f.key].addEventListener("input", function(){
+      readSingle();
+      renderSingle();
+    });
+  });
+
+  /* ---------- multi ---------- */
+  var tbody = document.getElementById("multiBody");
+
+  function renderMultiTable(){
+    var html = "";
+    state.rows.forEach(function(row, i){
+      html += '<tr data-idx="' + i + '"' + (i === state.selected ? ' class="sel"' : '') + '>';
+      html += '<td class="pick"><input type="radio" name="rowsel" ' + (i === state.selected ? 'checked' : '') + ' aria-label="選取第 ' + (i+1) + ' 筆"></td>';
+      FIELDS.forEach(function(f){
+        html += '<td><input type="text" data-idx="' + i + '" data-key="' + f.key + '" value="' + esc(row[f.key]) + '" aria-label="' + f.zh + '"></td>';
+      });
+      html += '<td class="del"><button class="rowdel" type="button" data-del="' + i + '" title="刪除這一列" aria-label="刪除第 ' + (i+1) + ' 列">×</button></td>';
+      html += '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderMultiPreview(){
+    var host = document.getElementById("previewMulti");
+    var d = state.rows[state.selected] || emptyRow();
+    host.innerHTML = labelHTML(d);
+    var labelEl = host.querySelector(".label");
+    renderWarnings(document.getElementById("warnMulti"), collectWarnings(labelEl, d));
+    renderBatchWarnings();
+  }
+
+  function renderBatchWarnings(){
+    var ul = document.getElementById("warnBatch");
+    var msgs = [];
+    state.rows.forEach(function(row, i){
+      var sci = checkSciName(row.scientificName);
+      if(sci.length) msgs.push("第 " + (i+1) + " 列：" + sci[0]);
+      var dt = checkDate(row.date);
+      if(dt.length) msgs.push("第 " + (i+1) + " 列：" + dt[0]);
+    });
+    if(!msgs.length){
+      ul.innerHTML = '<li class="ok">目前 ' + state.rows.length + ' 筆，沒有格式警告。</li>';
+    } else {
+      ul.innerHTML = msgs.slice(0, 12).map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") +
+        (msgs.length > 12 ? '<li>…還有 ' + (msgs.length - 12) + ' 則</li>' : "");
+    }
+  }
+
+  tbody.addEventListener("input", function(e){
+    var t = e.target;
+    if(t.tagName !== "INPUT" || t.type === "radio") return;
+    var i = parseInt(t.getAttribute("data-idx"), 10);
+    var key = t.getAttribute("data-key");
+    if(isNaN(i) || !key) return;
+    state.rows[i][key] = t.value;
+    if(i === state.selected) renderMultiPreview();
+    if(state.a4Open) renderA4();
+  });
+
+  tbody.addEventListener("change", function(e){
+    var t = e.target;
+    if(t.type === "radio"){
+      var tr = t.closest("tr");
+      var i = parseInt(tr.getAttribute("data-idx"), 10);
+      if(!isNaN(i)){
+        state.selected = i;
+        Array.prototype.forEach.call(tbody.querySelectorAll("tr"), function(r){
+          r.classList.toggle("sel", parseInt(r.getAttribute("data-idx"), 10) === i);
+        });
+        renderMultiPreview();
+      }
+    }
+  });
+
+  tbody.addEventListener("click", function(e){
+    var del = e.target.closest("[data-del]");
+    if(del){
+      var i = parseInt(del.getAttribute("data-del"), 10);
+      if(state.rows.length <= 1){
+        state.rows[0] = emptyRow();
+        state.selected = 0;
+      } else {
+        state.rows.splice(i, 1);
+        if(state.selected >= state.rows.length) state.selected = state.rows.length - 1;
+        if(state.selected > i) state.selected--;
+      }
+      renderMultiTable();
+      renderMultiPreview();
+      if(state.a4Open) renderA4();
+      return;
+    }
+    var tr = e.target.closest("tr");
+    if(tr && e.target.tagName !== "INPUT"){
+      var idx = parseInt(tr.getAttribute("data-idx"), 10);
+      if(!isNaN(idx) && idx !== state.selected){
+        state.selected = idx;
+        renderMultiTable();
+        renderMultiPreview();
+      }
+    }
+  });
+
+  document.getElementById("btnAddRow").addEventListener("click", function(){
+    state.rows.push(emptyRow());
+    state.selected = state.rows.length - 1;
+    renderMultiTable();
+    renderMultiPreview();
+    if(state.a4Open) renderA4();
+  });
+
+  /* ---------- A4 preview ---------- */
+  function cropMarks(){
+    return '<span class="crop c1"></span><span class="crop c2"></span><span class="crop c3"></span><span class="crop c4"></span>';
+  }
+
+  function buildPages(list){
+    var pages = [];
+    for(var i = 0; i < list.length; i += 10) pages.push(list.slice(i, i + 10));
+    if(!pages.length) pages.push([emptyRow()]);
+    return pages.map(function(page){
+      var html = '<div class="print-page">';
+      page.forEach(function(d, idx){
+        var col = idx % 2, row = Math.floor(idx / 2);
+        var x = 35 + col * 70, y = 32.25 + row * 46.5;
+        html += '<div class="print-label" style="left:' + x + 'mm;top:' + y + 'mm">' + labelHTML(d) + cropMarks() + '</div>';
+      });
+      return html + '</div>';
+    }).join("");
+  }
+
+  function currentList(){
+    if(state.mode === "single") return [state.single];
+    return state.rows;
+  }
+
+  function renderA4(){
+    var inner = document.getElementById("a4Inner");
+    var scaler = document.getElementById("a4Scaler");
+    inner.innerHTML = buildPages(state.rows);
+    var avail = scaler.parentElement.clientWidth;
+    var pagePx = 210 * 3.7795275591;
+    var scale = Math.min(1, avail / pagePx);
+    inner.style.transform = "scale(" + scale + ")";
+    inner.style.width = pagePx + "px";
+    scaler.style.height = (inner.scrollHeight * scale) + "px";
+  }
+
+  document.getElementById("btnA4").addEventListener("click", function(){
+    state.a4Open = !state.a4Open;
+    document.getElementById("a4Wrap").hidden = !state.a4Open;
+    this.textContent = state.a4Open ? "收起 A4 預覽" : "整頁 A4 預覽";
+    if(state.a4Open) renderA4();
+  });
+
+  window.addEventListener("resize", function(){
+    if(state.a4Open) renderA4();
+  });
+
+  /* ---------- mode switch ---------- */
+  function setMode(m){
+    state.mode = m;
+    document.getElementById("btnSingle").setAttribute("aria-pressed", m === "single" ? "true" : "false");
+    document.getElementById("btnMulti").setAttribute("aria-pressed", m === "multi" ? "true" : "false");
+    document.getElementById("singlePanel").hidden = m !== "single";
+    document.getElementById("multiPanel").hidden = m !== "multi";
+    if(m === "single") renderSingle();
+    else { renderMultiTable(); renderMultiPreview(); if(state.a4Open) renderA4(); }
+  }
+  document.getElementById("btnSingle").addEventListener("click", function(){ setMode("single"); });
+  document.getElementById("btnMulti").addEventListener("click", function(){ setMode("multi"); });
+
+  /* ---------- CSV ---------- */
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    if(/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCSV(){
+    var list = currentList();
+    var lines = [FIELDS.map(function(f){ return csvCell(f.zh); }).join(",")];
+    list.forEach(function(d){
+      lines.push(FIELDS.map(function(f){ return csvCell(d[f.key]); }).join(","));
+    });
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "specimen-labels.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function parseCSV(text){
+    var rows = [], row = [], cur = "", q = false;
+    for(var i = 0; i < text.length; i++){
+      var c = text[i];
+      if(q){
+        if(c === '"'){
+          if(text[i+1] === '"'){ cur += '"'; i++; }
+          else q = false;
+        } else cur += c;
+      } else {
+        if(c === '"') q = true;
+        else if(c === ","){ row.push(cur); cur = ""; }
+        else if(c === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+        else if(c === "\r"){ /* skip */ }
+        else cur += c;
+      }
+    }
+    if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function importCSV(text){
+    var parsed = parseCSV(text);
+    if(!parsed.length) return;
+    var first = parsed[0];
+    var isHeader = first.some(function(c){
+      return /館名|編號|學名|museum|serial|scientific/i.test(c);
+    });
+    var dataRows = isHeader ? parsed.slice(1) : parsed;
+    var list = dataRows.filter(function(r){
+      return r.some(function(c){ return String(c).trim() !== ""; });
+    }).map(function(r){
+      var o = emptyRow();
+      FIELDS.forEach(function(f, i){
+        if(i < r.length) o[f.key] = r[i];
+      });
+      return o;
+    });
+    if(!list.length) return;
+    if(state.mode === "single"){
+      state.single = list[0];
+      FIELDS.forEach(function(f){ singleInputs[f.key].value = state.single[f.key]; });
+      renderSingle();
+    } else {
+      state.rows = list;
+      state.selected = 0;
+      renderMultiTable();
+      renderMultiPreview();
+      if(state.a4Open) renderA4();
+    }
+    alert("已匯入 " + list.length + " 筆資料。");
+  }
+
+  document.getElementById("btnCsv").addEventListener("click", exportCSV);
+  document.getElementById("btnImport").addEventListener("click", function(){
+    document.getElementById("fileImport").click();
+  });
+  document.getElementById("fileImport").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try { importCSV(String(reader.result)); }
+      catch(err){ alert("CSV 讀取失敗：" + err.message); }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  /* ---------- print ---------- */
+  document.getElementById("btnPrint").addEventListener("click", function(){
+    var area = document.getElementById("printArea");
+    area.innerHTML = buildPages(currentList());
+    window.print();
+  });
+
+  /* ---------- PNG ---------- */
+  function wrapLines(ctx, text, maxWidth){
+    var out = [];
+    var paragraphs = String(text || "").split(/\n/);
+    paragraphs.forEach(function(p){
+      if(p === ""){ out.push(""); return; }
+      var line = "";
+      var tokens = p.match(/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]|[^\s\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]+|\s+/g) || [];
+      tokens.forEach(function(tok){
+        var test = line + tok;
+        if(ctx.measureText(test).width > maxWidth && line !== ""){
+          out.push(line.replace(/\s+$/, ""));
+          line = tok.replace(/^\s+/, "");
+        } else {
+          line = test;
+        }
+      });
+      out.push(line.replace(/\s+$/, ""));
+    });
+    return out;
+  }
+
+  function drawLabel(canvas, d){
+    var S = 12; // px per mm
+    var W = Math.round(70 * S), H = Math.round(46.5 * S);
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#000"; ctx.fillStyle = "#000";
+
+    // border
+    var inset = 1.2 * S, r = 1.5 * S;
+    ctx.lineWidth = 0.8 * S;
+    ctx.beginPath();
+    ctx.moveTo(inset + r, inset);
+    ctx.lineTo(W - inset - r, inset);
+    ctx.quadraticCurveTo(W - inset, inset, W - inset, inset + r);
+    ctx.lineTo(W - inset, H - inset - r);
+    ctx.quadraticCurveTo(W - inset, H - inset, W - inset - r, H - inset);
+    ctx.lineTo(inset + r, H - inset);
+    ctx.quadraticCurveTo(inset, H - inset, inset, H - inset - r);
+    ctx.lineTo(inset, inset + r);
+    ctx.quadraticCurveTo(inset, inset, inset + r, inset);
+    ctx.closePath();
+    ctx.stroke();
+
+    // corner dots
+    [[inset, inset], [W - inset, inset], [inset, H - inset], [W - inset, H - inset]].forEach(function(p){
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 0.9 * S, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    var serif = FONT_STACKS.header[state.fonts.header] || FONT_STACKS.header["header-cinzeldeco"];
+    var sans = FONT_STACKS.field[state.fonts.field] || FONT_STACKS.field["field-questrial"];
+    var common = FONT_STACKS.common[state.fonts.common] || FONT_STACKS.common["common-notosans"];
+    function pt(v){ return v * 0.3527778 * S; }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+
+    // header
+    ctx.font = state.weight + " " + pt(5) + "px " + serif;
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(String(d.museum || "").toUpperCase(), W / 2, 3.4 * S);
+
+    // serial (slightly lower than the museum header)
+    ctx.font = state.weight + " " + pt(parseFloat(state.serialSize)) + "px " + sans;
+    ctx.textAlign = "right";
+    ctx.fillText(String(d.serial || ""), (70 - 3.2) * S, 4.9 * S);
+
+    // scientific name
+    ctx.font = "italic " + pt(13) + "px " + serif;
+    ctx.textAlign = "center";
+    ctx.fillText(String(d.scientificName || ""), W / 2, 10.0 * S);
+
+    // family
+    ctx.font = state.weight + " " + pt(5) + "px " + sans;
+    ctx.fillText("Family : " + String(d.family || ""), W / 2, 13.6 * S);
+
+    // common name
+    ctx.font = state.commonWeight + " " + pt(parseFloat(state.commonSize)) + "px " + common;
+    ctx.fillText(String(d.commonName || ""), W / 2, 16.95 * S);
+
+    // fields
+    ctx.font = state.weight + " " + pt(5) + "px " + sans;
+    ctx.textAlign = "left";
+    var lines = [
+      ["Collector : ", d.collector],
+      ["Date : ", d.date],
+      ["Determiner : ", d.determiner],
+      ["Location : ", d.location],
+      ["Habitat : ", d.habitat]
+    ];
+    var top = 19.4;
+    lines.forEach(function(pair, i){
+      ctx.fillText(pair[0] + String(pair[1] || ""), 3.2 * S, (top + i * 3.5 + 2.6) * S);
+    });
+
+    // notes (wrapped)
+    var notesText = "Notes : " + String(d.notes || "");
+    var maxW = (70 - 6.4) * S;
+    var wrapped = wrapLines(ctx, notesText, maxW);
+    var maxBottom = (46.5 - 2.2) * S;
+    var y = (top + 5 * 3.5 + 2.6) * S;
+    wrapped.forEach(function(line){
+      if(y <= maxBottom) ctx.fillText(line, 3.2 * S, y);
+      y += 3.5 * S;
+    });
+
+    ctx.restore();
+  }
+
+  document.getElementById("btnPng").addEventListener("click", function(){
+    var d = state.mode === "single" ? state.single : (state.rows[state.selected] || emptyRow());
+    var canvas = document.createElement("canvas");
+    drawLabel(canvas, d);
+    canvas.toBlob(function(blob){
+      if(!blob){ alert("PNG 產生失敗，請再試一次。"); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var name = (d.serial || d.scientificName || "specimen-label").replace(/[^a-zA-Z0-9\u4e00-\u9fff_-]+/g, "-");
+      a.href = url;
+      a.download = "label-" + name + ".png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }, "image/png");
+  });
+
+  /* ---------- init ---------- */
+  FIELDS.forEach(function(f){
+    singleInputs[f.key].value = state.single[f.key];
+  });
+  renderSingle();
+  renderMultiTable();
+  renderMultiPreview();
+})();
+</script>
+</body>
+</html>
