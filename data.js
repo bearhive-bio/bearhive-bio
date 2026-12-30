@@ -120,28 +120,19 @@ const SITE_DATA = {
       id: "tool-label",
       title: "標本採集標籤產生器",
       category: "標本製作",
-      status: "可直接使用", // 可填 "可直接使用" 或 "開發中"
+      status: "可直接使用",
       desc: "輸入採集日期、地點、棲地、學名與採集者，一鍵排版出符合標本館規格的 A4 列印標籤。",
       audience: "標本學／生態調查適用",
       url: "tools/specimen-label/index.html"
     },
     {
-      id: "tool-diversity",
-      title: "生物多樣性指數計算器",
-      category: "科學研究",
+      id: "tool-quiz",
+      title: "隨堂考小幫手",
+      category: "課堂評量",
       status: "可直接使用",
-      desc: "貼上樣區物種與個體數資料，即時計算物種豐富度、Shannon 與 Simpson 多樣性指數並繪製圖表。",
-      audience: "高中生物／探究與實作適用",
-      url: "#" // 範例：日後可改為 "tools/diversity-calc.html"
-    },
-    {
-      id: "tool-group",
-      title: "課堂隨機分組與抽籤板",
-      category: "科學研究",
-      status: "可直接使用",
-      desc: "支援名單匯入、平均分組、不重複抽點與倒數計時器，專為實驗室分組討論與發表設計。",
-      audience: "全科課堂通用",
-      url: "#"
+      desc: "隨堂考的一站式入口：班級資料、測驗資訊、印答案卡與系統設定四個功能集中在一頁，答案卡可直接連到答案卡產生器列印。",
+      audience: "高中生物／隨堂考適用",
+      url: "tools/quiz-helper/index.html"
     },
     {
       id: "tool-cfu",
@@ -160,15 +151,6 @@ const SITE_DATA = {
       desc: "上傳或拖入培養皿照片，拉一個圓貼合培養皿邊緣完成校準，再點圓心與邊緣量測抑菌圈直徑與面積；可拖曳圓心修正位置、拖曳圓周調整大小，支援 50%–400% 縮放與 PNG／CSV 匯出。",
       audience: "高中生物／微生物實驗適用",
       url: "tools/inhibition-zone/index.html"
-    },
-    {
-      id: "tool-cer",
-      title: "CER 科學論證寫作引導卡",
-      category: "閱讀表達",
-      status: "開發中",
-      desc: "互動式填答卡片，引導學生逐步寫出主張、證據來源與科學推理，完成後可一鍵匯出筆記。",
-      audience: "閱讀思考表達適用",
-      url: "#"
     }
   ],
 
