@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>測驗功能頁 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="單場測驗的功能頁：掃描閱卷、複查試卷、試題分析、匯出成績。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="quiz-common.css" />
+  <style>
+    .quiz-head { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 24px; box-shadow: var(--shadow-sm); margin-bottom: 22px; }
+    .quiz-head h1 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); margin-bottom: 8px; }
+    .quiz-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .func-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .func-card {
+      display: block; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+    .func-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .func-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 1.2rem; margin-bottom: 12px; }
+    .func-card h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .func-card p { font-size: 0.86rem; color: var(--text-muted); }
+    .func-card .go { display: inline-block; margin-top: 12px; font-size: 0.84rem; font-weight: 600; color: var(--primary); }
+    .empty { text-align: center; padding: 60px 24px; background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
+    .empty h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text-main); }
+    @media (max-width: 720px) { .func-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" href="quiz-info.html">← 回測驗資訊</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="content"></div>
+  </main>
+
+  <footer>華興中學－阿熊老師開發</footer>
+
+  <script src="quiz-store.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var S = window.QuizStore;
+    var id = S.queryParam("id");
+    var quiz = id ? S.getQuiz(id) : null;
+    var root = document.getElementById("content");
+
+    if (!quiz) {
+      root.innerHTML =
+        '<div class="empty"><h3>找不到這場測驗</h3>' +
+        '<p>可能是連結不完整，或這場測驗已被刪除。</p>' +
+        '<p style="margin-top:16px"><a class="btn btn-primary" href="quiz-info.html">回到測驗資訊</a></p></div>';
+      return;
+    }
+
+    var qs = S.questionList(quiz);
+    var students = S.studentList(quiz);
+    var total = S.quizTotal(quiz);
+
+    document.title = (quiz.name || "測驗") + " ｜ 隨堂考小幫手";
+
+    root.innerHTML =
+      '<div class="quiz-head">' +
+        '<div class="eyebrow mono">QUIZ</div>' +
+        '<h1>' + S.esc(quiz.name || "（未命名測驗）") + '</h1>' +
+        '<div class="quiz-meta">' +
+          (quiz.grade ? '<span class="chip grade">' + S.esc(quiz.grade) + '</span>' : '') +
+          (quiz.className ? '<span class="chip">' + S.esc(quiz.className) + '</span>' : '') +
+          (quiz.subject ? '<span class="chip">' + S.esc(quiz.subject) + '</span>' : '') +
+          (quiz.date ? '<span class="chip">' + S.esc(quiz.date) + '</span>' : '') +
+          '<span class="chip">' + (quiz.parts || []).length + ' 大題 / ' + qs.length + ' 題</span>' +
+          '<span class="chip total">總分 ' + total + '</span>' +
+          '<span class="chip">已建檔學生 ' + students.length + ' 人</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="func-grid">' +
+        '<a class="func-card" href="quiz-scan.html?id=' + encodeURIComponent(quiz.id) + '">' +
+          '<div class="func-icon">▣</div>' +
+          '<h2>掃描閱卷</h2>' +
+          '<p>輸入或貼上學生的作答（答案卡辨識結果），系統依標準答案與特殊答案自動計分。</p>' +
+          '<span class="go">進入 →</span>' +
+        '</a>' +
+        '<a class="func-card" href="quiz-review.html?id=' + encodeURIComponent(quiz.id) + '">' +
+          '<div class="func-icon">✎</div>' +
+          '<h2>複查試卷</h2>' +
+          '<p>逐題檢視每位學生的作答與得分，可手動修正答案，並查看特殊答案調整的影響。</p>' +
+          '<span class="go">進入 →</span>' +
+        '</a>' +
+        '<a class="func-card" href="quiz-analysis.html?id=' + encodeURIComponent(quiz.id) + '">' +
+          '<div class="func-icon">▤</div>' +
+          '<h2>試題分析</h2>' +
+          '<p>每題答對率、各選項分布、大題平均與鑑別度，找出需要檢討的題目。</p>' +
+          '<span class="go">進入 →</span>' +
+        '</a>' +
+        '<a class="func-card" href="quiz-export.html?id=' + encodeURIComponent(quiz.id) + '">' +
+          '<div class="func-icon">⇩</div>' +
+          '<h2>匯出成績</h2>' +
+          '<p>匯出成績總表（CSV）與逐題作答明細，可直接用 Excel 開啟。</p>' +
+          '<span class="go">進入 →</span>' +
+        '</a>' +
+      '</div>';
+  })();
+  </script>
+</body>
+</html>

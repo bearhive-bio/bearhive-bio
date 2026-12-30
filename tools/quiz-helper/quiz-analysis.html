@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>試題分析 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="每題答對率、選項分布、大題平均與鑑別度分析。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="quiz-common.css" />
+  <style>
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .stat .label { font-size: 0.8rem; color: var(--text-muted); }
+    .stat .value { font-size: 1.5rem; font-weight: 700; color: var(--primary); font-family: "JetBrains Mono", monospace; }
+    .bar { height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; min-width: 80px; }
+    .bar > span { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
+    .bar.low > span { background: var(--danger); }
+    .bar.mid > span { background: var(--accent); }
+    .opt-dist { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; font-family: "JetBrains Mono", monospace; }
+    .opt-dist span { background: var(--bg-subtle); border-radius: 6px; padding: 1px 7px; }
+    .opt-dist span.key { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+    .tag { font-size: 0.74rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; }
+    .tag.easy { background: var(--primary-soft); color: var(--primary); }
+    .tag.mid { background: var(--accent-soft); color: #7A4A16; }
+    .tag.hard { background: var(--danger-soft); color: var(--danger); }
+    @media (max-width: 720px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" id="back-link" href="quiz-info.html">← 回測驗資訊</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow mono">ANALYSIS</div>
+    <h1>試題分析</h1>
+    <p class="lead" id="lead">每題答對率、選項分布、大題平均與鑑別度，找出需要檢討的題目。</p>
+    <div id="content"></div>
+  </main>
+
+  <footer>華興中學－阿熊老師開發</footer>
+
+  <script src="quiz-store.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var S = window.QuizStore;
+    var id = S.queryParam("id");
+    var quiz = id ? S.getQuiz(id) : null;
+    var root = document.getElementById("content");
+
+    if (!quiz) {
+      root.innerHTML = '<div class="panel"><p>找不到這場測驗，請回到 <a href="quiz-info.html" style="color:var(--primary);text-decoration:underline">測驗資訊</a> 重新進入。</p></div>';
+      return;
+    }
+    document.getElementById("back-link").href = "quiz-home.html?id=" + encodeURIComponent(quiz.id);
+    document.getElementById("back-link").textContent = "← 回測驗功能頁";
+    document.title = "試題分析 ｜ " + (quiz.name || "測驗");
+
+    var qs = S.questionList(quiz);
+    var students = S.studentList(quiz);
+
+    if (students.length === 0) {
+      root.innerHTML = '<div class="panel"><p class="muted">這場測驗還沒有學生作答資料。請先到 <a href="quiz-scan.html?id=' + encodeURIComponent(quiz.id) + '" style="color:var(--primary);text-decoration:underline">掃描閱卷</a> 建立學生並輸入作答。</p></div>';
+      return;
+    }
+
+    var graded = students.map(function (st) {
+      var g = S.gradeStudent(quiz, st.answers || {});
+      return { st: st, g: g };
+    });
+
+    var scores = graded.map(function (x) { return x.g.total; });
+    var avg = scores.reduce(function (a, b) { return a + b; }, 0) / scores.length;
+    var max = Math.max.apply(null, scores);
+    var min = Math.min.apply(null, scores);
+    var maxTotal = S.quizTotal(quiz);
+
+    // 鑑別度：取總分前 27% 與後 27%（至少各 1 人）
+    var sorted = graded.slice().sort(function (a, b) { return b.g.total - a.g.total; });
+    var n = Math.max(1, Math.round(sorted.length * 0.27));
+    var top = sorted.slice(0, n);
+    var bottom = sorted.slice(-n);
+
+    function correctRate(group, qno) {
+      var c = 0;
+      group.forEach(function (x) {
+        var d = x.g.details.filter(function (d) { return d.qno === qno; })[0];
+        if (d && d.correct) c++;
+      });
+      return group.length ? c / group.length : 0;
+    }
+
+    var html = '<div class="stat-grid">' +
+      '<div class="stat"><div class="label">學生人數</div><div class="value">' + students.length + '</div></div>' +
+      '<div class="stat"><div class="label">平均分數</div><div class="value">' + (Math.round(avg * 10) / 10) + '</div></div>' +
+      '<div class="stat"><div class="label">最高 / 最低</div><div class="value">' + max + ' / ' + min + '</div></div>' +
+      '<div class="stat"><div class="label">試卷滿分</div><div class="value">' + maxTotal + '</div></div>' +
+      '</div>';
+
+    // 大題平均
+    html += '<div class="panel"><div class="panel-head"><h2>各大題平均</h2><span class="hint">依大題配分計算</span></div>' +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>大題</th><th>題型</th><th>題數</th><th>配分</th><th>平均得分</th><th>得分率</th></tr></thead><tbody>';
+    (quiz.parts || []).forEach(function (p, idx) {
+      var partMax = S.partScore(p);
+      var sum = 0;
+      graded.forEach(function (x) { sum += (x.g.partTotals[p.id] || 0); });
+      var pAvg = sum / graded.length;
+      var rate = partMax > 0 ? Math.round(pAvg / partMax * 100) : 0;
+      html += '<tr><td>' + S.esc(p.name || ("大題 " + (idx + 1))) + '</td>' +
+        '<td>' + S.esc(p.type || "") + '</td>' +
+        '<td>' + S.partQuestionCount(p) + '</td>' +
+        '<td>' + partMax + '</td>' +
+        '<td>' + (Math.round(pAvg * 10) / 10) + '</td>' +
+        '<td>' + rate + '%</td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+
+    // 逐題分析
+    html += '<div class="panel"><div class="panel-head"><h2>逐題分析</h2><span class="hint">答對率＝答對人數 ÷ 學生人數（含送分／開放給對）</span></div>' +
+      '<div class="table-wrap"><table class="data"><thead><tr>' +
+      '<th>題號</th><th>標準答案</th><th>答對率</th><th></th><th>選項分布</th><th>鑑別度</th><th>難度</th>' +
+      '</tr></thead><tbody>';
+
+    qs.forEach(function (q) {
+      var correctCount = 0;
+      var dist = {};
+      graded.forEach(function (x) {
+        var d = x.g.details.filter(function (d) { return d.qno === q.qno; })[0];
+        if (d && d.correct) correctCount++;
+        var a = d && d.answer ? d.answer : "（未作答）";
+        dist[a] = (dist[a] || 0) + 1;
+      });
+      var rate = Math.round(correctCount / graded.length * 100);
+      var disc = Math.round((correctRate(top, q.qno) - correctRate(bottom, q.qno)) * 100) / 100;
+      var cls = rate >= 80 ? "easy" : (rate >= 50 ? "mid" : "hard");
+      var tag = rate >= 80 ? "易" : (rate >= 50 ? "中" : "難");
+      var barCls = rate >= 80 ? "" : (rate >= 50 ? " mid" : " low");
+
+      var distHtml = Object.keys(dist).sort(function (a, b) { return dist[b] - dist[a]; }).map(function (k) {
+        var isKey = S.normalizeAnswer(k) === S.normalizeAnswer(q.answer);
+        return '<span class="' + (isKey ? 'key' : '') + '">' + S.esc(k) + '：' + dist[k] + '</span>';
+      }).join("");
+
+      html += '<tr>' +
+        '<td class="mono">' + q.qno + '</td>' +
+        '<td class="mono">' + S.esc(q.answer || "—") + (q.special ? ' <span class="tag mid">' + S.esc(q.special.mode) + '</span>' : '') + '</td>' +
+        '<td>' + rate + '%</td>' +
+        '<td><div class="bar' + barCls + '"><span style="width:' + rate + '%"></span></div></td>' +
+        '<td><div class="opt-dist">' + distHtml + '</div></td>' +
+        '<td class="mono">' + disc.toFixed(2) + '</td>' +
+        '<td><span class="tag ' + cls + '">' + tag + '</span></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div>' +
+      '<p class="muted" style="margin-top:12px">鑑別度＝前 27% 高分群答對率 − 後 27% 低分群答對率（取 ' + n + ' 人）。一般 0.3 以上為良好，0 以下表示該題可能需檢討。</p>' +
+      '</div>';
+
+    root.innerHTML = html;
+  })();
+  </script>
+</body>
+</html>

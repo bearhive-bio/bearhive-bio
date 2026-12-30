@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>測驗資訊 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="隨堂考小幫手的測驗資訊：建立與管理測驗、設定大題與配分、輸入標準答案、調整特殊答案，並可匯出匯入備份。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #F7F5F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEECE3;
+      --primary: #2D5241;
+      --primary-hover: #213F31;
+      --primary-soft: #E4EFE9;
+      --accent: #C27832;
+      --accent-soft: #FBF0E4;
+      --danger: #A6402F;
+      --danger-soft: #F7E7E3;
+      --text-main: #222724;
+      --text-muted: #5A645E;
+      --border: #DDD8CC;
+      --shadow-sm: 0 2px 10px rgba(34, 39, 36, 0.04);
+      --shadow-md: 0 10px 30px rgba(34, 39, 36, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3 { font-family: "Noto Serif TC", Georgia, serif; line-height: 1.35; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, select, textarea { font-family: inherit; font-size: 0.95rem; color: var(--text-main); }
+
+    .topbar {
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.95rem; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 0.8rem; font-family: "JetBrains Mono", monospace;
+    }
+    .back-link {
+      font-size: 0.88rem; color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; transition: all 0.2s ease;
+    }
+    .back-link:hover { border-color: var(--primary); color: var(--primary); }
+
+    main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); margin-bottom: 10px; }
+    .lead { color: var(--text-muted); max-width: 680px; margin-bottom: 28px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+      border-radius: 999px; padding: 10px 20px; font-size: 0.92rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      transition: all 0.18s ease; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+    .btn-ghost { background: transparent; }
+    .btn-danger { color: var(--danger); border-color: #E4C4BC; }
+    .btn-danger:hover { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .btn-sm { padding: 6px 14px; font-size: 0.84rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      justify-content: space-between; margin-bottom: 22px;
+    }
+    .toolbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sort-group { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--bg-card); }
+    .sort-group button { padding: 8px 16px; font-size: 0.86rem; font-weight: 600; color: var(--text-muted); }
+    .sort-group button.active { background: var(--primary); color: #fff; }
+    .count-badge { font-size: 0.84rem; color: var(--text-muted); }
+
+    .list { display: grid; gap: 14px; }
+    .quiz-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px 22px; box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap;
+      gap: 14px; align-items: center; justify-content: space-between; transition: all 0.18s ease;
+    }
+    .quiz-card { cursor: pointer; }
+    .quiz-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+    .quiz-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .quiz-main { flex: 1 1 320px; min-width: 0; }
+    .quiz-title { font-size: 1.12rem; font-weight: 700; margin-bottom: 6px; }
+    .quiz-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--text-muted); }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--bg-subtle);
+      border-radius: 999px; padding: 3px 11px; font-size: 0.78rem; color: var(--text-muted);
+    }
+    .chip.grade { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .chip.total { background: var(--accent-soft); color: #7A4A16; font-weight: 600; }
+    .quiz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .empty {
+      text-align: center; padding: 60px 24px; background: var(--bg-card);
+      border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted);
+    }
+    .empty h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text-main); }
+
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 26px; box-shadow: var(--shadow-sm); }
+    .panel + .panel { margin-top: 20px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .panel-head h2 { font-size: 1.2rem; }
+    .panel-head .hint { font-size: 0.82rem; color: var(--text-muted); }
+
+    .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+      background: var(--bg-paper); width: 100%; transition: border-color 0.18s ease;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .field textarea { resize: vertical; min-height: 70px; }
+
+    .section-block { margin-top: 26px; }
+    .section-block > h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .section-block > .sub { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; }
+
+    .part-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; background: var(--bg-paper); margin-bottom: 14px; }
+    .part-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .part-head .part-name { font-weight: 700; font-size: 0.98rem; }
+    .part-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .part-grid .field label { font-size: 0.78rem; }
+    .part-total { margin-top: 10px; font-size: 0.84rem; color: var(--text-muted); }
+    .part-total strong { color: var(--primary); }
+
+    .ans-wrap { margin-top: 12px; }
+    .ans-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ans-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .ans-item .qno { font-size: 0.72rem; color: var(--text-muted); font-family: "JetBrains Mono", monospace; }
+    .ans-item input {
+      width: 46px; text-align: center; text-transform: uppercase; padding: 7px 4px;
+      border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: "JetBrains Mono", monospace;
+    }
+    .ans-item input:focus { outline: none; border-color: var(--primary); }
+    .ans-item.special input { border-color: var(--accent); background: var(--accent-soft); }
+    .ans-item .flag { font-size: 0.62rem; color: var(--accent); font-weight: 700; }
+
+    .special-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px; }
+    .special-row .field { flex: 1 1 120px; }
+    .special-row .field.grow { flex: 2 1 220px; }
+
+    .total-bar {
+      margin-top: 22px; background: var(--primary-soft); border: 1px solid #C9DED3;
+      border-radius: var(--radius-sm); padding: 14px 18px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .total-bar .label { font-size: 0.9rem; color: var(--primary); font-weight: 600; }
+    .total-bar .value { font-size: 1.5rem; font-weight: 700; color: var(--primary); font-family: "JetBrains Mono", monospace; }
+
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+    .notice {
+      margin-top: 20px; background: var(--accent-soft); border: 1px solid #EBD3B4; color: #7A4A16;
+      border-radius: var(--radius-sm); padding: 12px 16px; font-size: 0.88rem; display: none;
+    }
+    .notice.show { display: block; }
+    .notice.ok { background: var(--primary-soft); border-color: #C9DED3; color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(34, 39, 36, 0.45); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--bg-card); border-radius: var(--radius-md); padding: 26px; max-width: 420px; width: 100%;
+      box-shadow: var(--shadow-md);
+    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 10px; }
+    .modal p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    footer { border-top: 1px solid var(--border); padding: 22px 24px; text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+
+    @media (max-width: 720px) {
+      main { padding: 36px 18px 60px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .part-grid { grid-template-columns: repeat(2, 1fr); }
+      .quiz-card { flex-direction: column; align-items: stretch; }
+      .quiz-actions { justify-content: flex-end; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-left { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" href="index.html">← 回隨堂考小幫手</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow mono">QUIZ INFO</div>
+    <h1>測驗資訊</h1>
+    <p class="lead">建立與管理你的每一場隨堂考：設定大題與配分、輸入標準答案、調整特殊答案，系統會自動算出試卷總分。資料先存在這台裝置的瀏覽器裡，並可匯出檔案備份。</p>
+
+    <!-- ============ 列表檢視 ============ -->
+    <section id="view-list">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="sort-group" role="group" aria-label="排序方式">
+            <button type="button" id="sort-grade" class="active">依年級</button>
+            <button type="button" id="sort-date">依日期</button>
+          </div>
+          <span class="count-badge" id="count-badge">共 0 筆測驗</span>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-sm" id="btn-export">匯出備份</button>
+          <button type="button" class="btn btn-sm" id="btn-import">匯入備份</button>
+          <input type="file" id="file-import" accept="application/json,.json" class="hidden" />
+          <button type="button" class="btn btn-primary" id="btn-new">＋ 新增測驗</button>
+        </div>
+      </div>
+
+      <div class="list" id="quiz-list"></div>
+
+      <div class="empty hidden" id="empty-state">
+        <h3>還沒有任何測驗</h3>
+        <p>點右上角「＋ 新增測驗」建立第一場隨堂考，設定大題與標準答案後就會出現在這裡。</p>
+      </div>
+
+      <div class="notice" id="list-notice" role="status"></div>
+    </section>
+
+    <!-- ============ 編輯檢視 ============ -->
+    <section id="view-edit" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="edit-title">新增測驗</h2>
+          <span class="hint">＊為必填欄位</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label for="f-name">測驗名稱 ＊</label>
+            <input type="text" id="f-name" placeholder="例如：高二生物 第三次段考" />
+          </div>
+          <div class="field">
+            <label for="f-grade">年級 ＊</label>
+            <select id="f-grade">
+              <option value="">請選擇</option>
+              <option>高一</option><option>高二</option><option>高三</option>
+              <option>國七</option><option>國八</option><option>國九</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-class">班級</label>
+            <input type="text" id="f-class" placeholder="例如：高二 3 班" />
+          </div>
+          <div class="field">
+            <label for="f-subject">科目</label>
+            <input type="text" id="f-subject" placeholder="例如：生物" />
+          </div>
+          <div class="field">
+            <label for="f-date">測驗日期</label>
+            <input type="date" id="f-date" />
+          </div>
+          <div class="field full">
+            <label for="f-note">備註</label>
+            <textarea id="f-note" placeholder="例如：範圍 Ch3–Ch4，含實驗題"></textarea>
+          </div>
+        </div>
+
+        <!-- 大題設定 -->
+        <div class="section-block">
+          <h3>大題設定</h3>
+          <p class="sub">每個大題設定題型、題號範圍、單題分數與分數計算方式，系統會自動加總出試卷總分。</p>
+          <div id="parts-container"></div>
+          <button type="button" class="btn btn-sm" id="btn-add-part">＋ 新增大題</button>
+        </div>
+
+        <!-- 標準答案 -->
+        <div class="section-block">
+          <h3>標準答案</h3>
+          <p class="sub">依各大題的題號範圍逐題填入標準答案（單選填 A–E；複選／多重選擇可填多個字母，例如 ABD）。</p>
+          <div id="answers-container"></div>
+        </div>
+
+        <div class="total-bar">
+          <span class="label">試卷總分（自動計算）</span>
+          <span class="value" id="grand-total">0</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cancel">取消</button>
+          <button type="button" class="btn btn-primary" id="btn-save">儲存測驗</button>
+        </div>
+
+        <div class="notice" id="edit-notice" role="status"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    華興中學－阿熊老師開發
+  </footer>
+
+  <!-- 刪除確認 -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">刪除測驗</h3>
+      <p id="modal-text">確定要刪除這場測驗嗎？此動作無法復原。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">取消</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================
+     * 資料層
+     * - 目前存在瀏覽器 localStorage（單機）
+     * - 資料結構已為未來「帳號註冊、跨裝置同步」預留：
+     *   schemaVersion / ownerId / updatedAt / syncState
+     *   之後接上雲端時，只要把 store 換成 API 呼叫即可，
+     *   資料形狀不需改變。
+     * ======================================================= */
+    var STORAGE_KEY = "eel.quizHelper.quizzes.v1";
+    var SCHEMA_VERSION = 1;
+
+    // 目前尚未有帳號系統，ownerId 先固定為本機；未來登入後改為使用者 ID。
+    function currentOwnerId() {
+      return "local-device";
+    }
+
+    function uid() {
+      return "q_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function loadStore() {
+      var raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+      if (!raw) return { schemaVersion: SCHEMA_VERSION, ownerId: currentOwnerId(), quizzes: [] };
+      try {
+        var data = JSON.parse(raw);
+        if (!data || typeof data !== "object") throw new Error("bad");
+        if (!Array.isArray(data.quizzes)) data.quizzes = [];
+        if (!data.schemaVersion) data.schemaVersion = SCHEMA_VERSION;
+        if (!data.ownerId) data.ownerId = currentOwnerId();
+        return data;
+      } catch (e) {
+        return { schemaVersion: SCHEMA_VERSION, ownerId: currentOwnerId(), quizzes: [] };
+      }
+    }
+
+    function saveStore(store) {
+      store.schemaVersion = SCHEMA_VERSION;
+      store.ownerId = store.ownerId || currentOwnerId();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    var store = loadStore();
+
+    /* =========================================================
+     * 大題與分數計算
+     * ======================================================= */
+    var QUESTION_TYPES = ["單選題", "複選題", "多重選擇題"];
+    var SCORING_MODES = ["每題配分", "全對才給分", "倒扣"];
+
+    // 解析題號範圍字串，例如 "1-20" 或 "21,22,23" 或 "1-5,8"
+    function parseRange(str) {
+      var nums = [];
+      if (!str) return nums;
+      var parts = String(str).split(/[,，]/);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i].trim();
+        if (!p) continue;
+        var m = p.match(/^(\d+)\s*[-~–]\s*(\d+)$/);
+        if (m) {
+          var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+          if (a > b) { var t = a; a = b; b = t; }
+          for (var n = a; n <= b; n++) nums.push(n);
+        } else if (/^\d+$/.test(p)) {
+          nums.push(parseInt(p, 10));
+        }
+      }
+      // 去重並排序
+      var seen = {}, out = [];
+      for (var k = 0; k < nums.length; k++) {
+        if (!seen[nums[k]]) { seen[nums[k]] = 1; out.push(nums[k]); }
+      }
+      out.sort(function (x, y) { return x - y; });
+      return out;
+    }
+
+    function partQuestionCount(part) {
+      return parseRange(part.range).length;
+    }
+
+    function partScore(part) {
+      var count = partQuestionCount(part);
+      var per = parseFloat(part.perScore);
+      if (isNaN(per)) per = 0;
+      return count * per;
+    }
+
+    function quizTotal(quiz) {
+      var sum = 0;
+      (quiz.parts || []).forEach(function (p) { sum += partScore(p); });
+      return Math.round(sum * 100) / 100;
+    }
+
+    /* =========================================================
+     * 畫面切換
+     * ======================================================= */
+    var viewList = document.getElementById("view-list");
+    var viewEdit = document.getElementById("view-edit");
+    var listNotice = document.getElementById("list-notice");
+    var editNotice = document.getElementById("edit-notice");
+
+    function showList() {
+      viewEdit.classList.add("hidden");
+      viewList.classList.remove("hidden");
+      renderList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showEdit() {
+      viewList.classList.add("hidden");
+      viewEdit.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function flash(el, msg, ok) {
+      el.textContent = msg;
+      el.classList.add("show");
+      el.classList.toggle("ok", !!ok);
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.remove("show"); }, 3200);
+    }
+
+    /* =========================================================
+     * 列表
+     * ======================================================= */
+    var sortMode = "grade"; // grade | date
+    var GRADE_ORDER = { "高一": 1, "高二": 2, "高三": 3, "國七": 4, "國八": 5, "國九": 6 };
+
+    function sortedQuizzes() {
+      var arr = store.quizzes.slice();
+      if (sortMode === "grade") {
+        arr.sort(function (a, b) {
+          var ga = GRADE_ORDER[a.grade] || 99, gb = GRADE_ORDER[b.grade] || 99;
+          if (ga !== gb) return ga - gb;
+          return (b.date || "").localeCompare(a.date || "");
+        });
+      } else {
+        arr.sort(function (a, b) {
+          var da = a.date || "", db = b.date || "";
+          if (da !== db) return db.localeCompare(da);
+          return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+        });
+      }
+      return arr;
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function renderList() {
+      var listEl = document.getElementById("quiz-list");
+      var emptyEl = document.getElementById("empty-state");
+      var badge = document.getElementById("count-badge");
+      var arr = sortedQuizzes();
+
+      badge.textContent = "共 " + arr.length + " 筆測驗";
+      listEl.innerHTML = "";
+
+      if (arr.length === 0) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      arr.forEach(function (q) {
+        var card = document.createElement("div");
+        card.className = "quiz-card";
+        var total = quizTotal(q);
+        var partCount = (q.parts || []).length;
+        var qCount = 0;
+        (q.parts || []).forEach(function (p) { qCount += partQuestionCount(p); });
+
+        card.setAttribute("data-quiz-id", q.id);
+        card.setAttribute("role", "link");
+        card.setAttribute("tabindex", "0");
+        card.title = "點擊進入這場測驗的功能頁";
+        card.innerHTML =
+          '<div class="quiz-main">' +
+            '<div class="quiz-title">' + esc(q.name || "（未命名測驗）") + '</div>' +
+            '<div class="quiz-meta">' +
+              (q.grade ? '<span class="chip grade">' + esc(q.grade) + '</span>' : '') +
+              (q.className ? '<span class="chip">' + esc(q.className) + '</span>' : '') +
+              (q.subject ? '<span class="chip">' + esc(q.subject) + '</span>' : '') +
+              (q.date ? '<span class="chip">' + esc(q.date) + '</span>' : '') +
+              '<span class="chip">' + partCount + ' 大題 / ' + qCount + ' 題</span>' +
+              '<span class="chip total">總分 ' + total + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="quiz-actions">' +
+            '<button type="button" class="btn btn-sm btn-primary" data-act="open" data-id="' + q.id + '">進入測驗 →</button>' +
+            '<button type="button" class="btn btn-sm" data-act="edit" data-id="' + q.id + '">查看／編輯</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-act="del" data-id="' + q.id + '">刪除</button>' +
+          '</div>';
+        listEl.appendChild(card);
+      });
+    }
+
+    function openQuizHome(id) {
+      location.href = "quiz-home.html?id=" + encodeURIComponent(id);
+    }
+
+    document.getElementById("quiz-list").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]");
+      if (btn) {
+        var id = btn.getAttribute("data-id");
+        if (btn.getAttribute("data-act") === "edit") {
+          openEditor(id);
+        } else if (btn.getAttribute("data-act") === "del") {
+          askDelete(id);
+        } else if (btn.getAttribute("data-act") === "open") {
+          openQuizHome(id);
+        }
+        return;
+      }
+      var card = e.target.closest(".quiz-card[data-quiz-id]");
+      if (card) openQuizHome(card.getAttribute("data-quiz-id"));
+    });
+
+    document.getElementById("quiz-list").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest(".quiz-card[data-quiz-id]");
+      if (card) { e.preventDefault(); openQuizHome(card.getAttribute("data-quiz-id")); }
+    });
+
+    document.getElementById("sort-grade").addEventListener("click", function () {
+      sortMode = "grade";
+      this.classList.add("active");
+      document.getElementById("sort-date").classList.remove("active");
+      renderList();
+    });
+    document.getElementById("sort-date").addEventListener("click", function () {
+      sortMode = "date";
+      this.classList.add("active");
+      document.getElementById("sort-grade").classList.remove("active");
+      renderList();
+    });
+
+    /* =========================================================
+     * 刪除
+     * ======================================================= */
+    var pendingDeleteId = null;
+    var backdrop = document.getElementById("modal-backdrop");
+
+    function askDelete(id) {
+      pendingDeleteId = id;
+      var q = store.quizzes.filter(function (x) { return x.id === id; })[0];
+      document.getElementById("modal-text").textContent =
+        "確定要刪除「" + (q ? q.name : "這場測驗") + "」嗎？此動作無法復原。";
+      backdrop.classList.add("show");
+    }
+    document.getElementById("modal-cancel").addEventListener("click", function () {
+      backdrop.classList.remove("show");
+      pendingDeleteId = null;
+    });
+    document.getElementById("modal-confirm").addEventListener("click", function () {
+      if (pendingDeleteId) {
+        store.quizzes = store.quizzes.filter(function (x) { return x.id !== pendingDeleteId; });
+        saveStore(store);
+        flash(listNotice, "已刪除測驗。", true);
+      }
+      backdrop.classList.remove("show");
+      pendingDeleteId = null;
+      renderList();
+    });
+
+    /* =========================================================
+     * 編輯器
+     * ======================================================= */
+    var editingId = null; // null = 新增
+    var draft = null;
+
+    function blankQuiz() {
+      return {
+        id: uid(),
+        name: "",
+        grade: "",
+        className: "",
+        subject: "",
+        date: "",
+        note: "",
+        parts: [],
+        createdAt: nowISO(),
+        updatedAt: nowISO(),
+        ownerId: currentOwnerId(),
+        syncState: "local"
+      };
+    }
+
+    function blankPart() {
+      return {
+        id: uid(),
+        name: "",
+        type: "單選題",
+        range: "",
+        perScore: "",
+        scoring: "每題配分",
+        penalty: "",     // 倒扣時答錯扣幾分（單題）
+        answers: {},   // { "1": "A", "2": "AB" }
+        specials: {}   // { "5": { mode: "送分"|"開放給對", note: "..." } }
+      };
+    }
+
+    function openEditor(id) {
+      if (id) {
+        var found = store.quizzes.filter(function (x) { return x.id === id; })[0];
+        if (!found) return;
+        editingId = id;
+        draft = JSON.parse(JSON.stringify(found));
+        document.getElementById("edit-title").textContent = "編輯測驗";
+      } else {
+        editingId = null;
+        draft = blankQuiz();
+        document.getElementById("edit-title").textContent = "新增測驗";
+      }
+      if (!draft.parts) draft.parts = [];
+      fillForm();
+      showEdit();
+    }
+
+    function fillForm() {
+      document.getElementById("f-name").value = draft.name || "";
+      document.getElementById("f-grade").value = draft.grade || "";
+      document.getElementById("f-class").value = draft.className || "";
+      document.getElementById("f-subject").value = draft.subject || "";
+      document.getElementById("f-date").value = draft.date || "";
+      document.getElementById("f-note").value = draft.note || "";
+      renderParts();
+      renderAnswers();
+      updateGrandTotal();
+    }
+
+    function readForm() {
+      draft.name = document.getElementById("f-name").value.trim();
+      draft.grade = document.getElementById("f-grade").value;
+      draft.className = document.getElementById("f-class").value.trim();
+      draft.subject = document.getElementById("f-subject").value.trim();
+      draft.date = document.getElementById("f-date").value;
+      draft.note = document.getElementById("f-note").value.trim();
+    }
+
+    /* ---- 大題 ---- */
+    var partsContainer = document.getElementById("parts-container");
+
+    function renderParts() {
+      partsContainer.innerHTML = "";
+      if (draft.parts.length === 0) {
+        var hint = document.createElement("p");
+        hint.className = "sub";
+        hint.style.marginBottom = "12px";
+        hint.textContent = "尚未新增任何大題，請點下方按鈕開始設定。";
+        partsContainer.appendChild(hint);
+      }
+      draft.parts.forEach(function (part, idx) {
+        partsContainer.appendChild(buildPartCard(part, idx));
+      });
+    }
+
+    function buildPartCard(part, idx) {
+      var card = document.createElement("div");
+      card.className = "part-card";
+      card.setAttribute("data-part-id", part.id);
+
+      var typeOpts = QUESTION_TYPES.map(function (t) {
+        return '<option' + (part.type === t ? " selected" : "") + '>' + t + '</option>';
+      }).join("");
+      var scoreOpts = SCORING_MODES.map(function (s) {
+        return '<option' + (part.scoring === s ? " selected" : "") + '>' + s + '</option>';
+      }).join("");
+
+      card.innerHTML =
+        '<div class="part-head">' +
+          '<span class="part-name">大題 ' + (idx + 1) + '</span>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-part-del="' + part.id + '">刪除此大題</button>' +
+        '</div>' +
+        '<div class="part-grid">' +
+          '<div class="field"><label>大題名稱</label>' +
+            '<input type="text" data-pf="name" value="' + esc(part.name) + '" placeholder="例如：一、單選題" /></div>' +
+          '<div class="field"><label>題型</label>' +
+            '<select data-pf="type">' + typeOpts + '</select></div>' +
+          '<div class="field"><label>題號範圍</label>' +
+            '<input type="text" data-pf="range" value="' + esc(part.range) + '" placeholder="例如：1-20" /></div>' +
+          '<div class="field"><label>單題分數</label>' +
+            '<input type="number" step="0.5" min="0" data-pf="perScore" value="' + esc(part.perScore) + '" placeholder="例如：2" /></div>' +
+          '<div class="field"><label>分數計算方式</label>' +
+            '<select data-pf="scoring">' + scoreOpts + '</select></div>' +
+          '<div class="field"><label>答錯扣分（倒扣用）</label>' +
+            '<input type="number" step="0.5" min="0" data-pf="penalty" value="' + esc(part.penalty) + '" placeholder="例如：0.5" /></div>' +
+        '</div>' +
+        '<div class="part-total">此大題：<strong data-part-count>' + partQuestionCount(part) + '</strong> 題 × ' +
+          '<strong data-part-per>' + (part.perScore === "" ? "0" : esc(part.perScore)) + '</strong> 分 = ' +
+          '<strong data-part-score>' + partScore(part) + '</strong> 分</div>';
+
+      return card;
+    }
+
+    partsContainer.addEventListener("input", function (e) {
+      var el = e.target;
+      var card = el.closest("[data-part-id]");
+      if (!card) return;
+      var part = draft.parts.filter(function (p) { return p.id === card.getAttribute("data-part-id"); })[0];
+      if (!part) return;
+      var key = el.getAttribute("data-pf");
+      if (!key) return;
+      part[key] = el.value;
+      // 即時更新此大題小計
+      card.querySelector("[data-part-count]").textContent = partQuestionCount(part);
+      card.querySelector("[data-part-per]").textContent = (part.perScore === "" ? "0" : part.perScore);
+      card.querySelector("[data-part-score]").textContent = partScore(part);
+      updateGrandTotal();
+      // 題號範圍變動時，重繪答案區
+      if (key === "range") renderAnswers();
+    });
+
+    partsContainer.addEventListener("change", function (e) {
+      var el = e.target;
+      var card = el.closest("[data-part-id]");
+      if (!card) return;
+      var part = draft.parts.filter(function (p) { return p.id === card.getAttribute("data-part-id"); })[0];
+      if (!part) return;
+      var key = el.getAttribute("data-pf");
+      if (key) { part[key] = el.value; updateGrandTotal(); }
+    });
+
+    partsContainer.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-part-del]");
+      if (!btn) return;
+      var pid = btn.getAttribute("data-part-del");
+      draft.parts = draft.parts.filter(function (p) { return p.id !== pid; });
+      renderParts();
+      renderAnswers();
+      updateGrandTotal();
+    });
+
+    document.getElementById("btn-add-part").addEventListener("click", function () {
+      draft.parts.push(blankPart());
+      renderParts();
+      renderAnswers();
+      updateGrandTotal();
+    });
+
+    /* ---- 標準答案 ---- */
+    var answersContainer = document.getElementById("answers-container");
+
+    function renderAnswers() {
+      answersContainer.innerHTML = "";
+      if (draft.parts.length === 0) {
+        var hint = document.createElement("p");
+        hint.className = "sub";
+        hint.textContent = "請先新增大題並設定題號範圍，這裡就會出現對應的答案欄位。";
+        answersContainer.appendChild(hint);
+        return;
+      }
+      draft.parts.forEach(function (part, idx) {
+        var nums = parseRange(part.range);
+        var block = document.createElement("div");
+        block.className = "part-card";
+        block.setAttribute("data-ans-part", part.id);
+
+        var head = document.createElement("div");
+        head.className = "part-head";
+        head.innerHTML = '<span class="part-name">大題 ' + (idx + 1) +
+          (part.name ? "：" + esc(part.name) : "") + '（' + esc(part.type) + '）</span>' +
+          '<span class="chip">' + nums.length + ' 題</span>';
+        block.appendChild(head);
+
+        if (nums.length === 0) {
+          var none = document.createElement("p");
+          none.className = "sub";
+          none.textContent = "此大題尚未設定有效的題號範圍。";
+          block.appendChild(none);
+          answersContainer.appendChild(block);
+          return;
+        }
+
+        var wrap = document.createElement("div");
+        wrap.className = "ans-wrap";
+        var grid = document.createElement("div");
+        grid.className = "ans-grid";
+
+        nums.forEach(function (n) {
+          var item = document.createElement("div");
+          item.className = "ans-item";
+          var sp = part.specials && part.specials[String(n)];
+          if (sp) item.classList.add("special");
+          var val = (part.answers && part.answers[String(n)]) || "";
+          item.innerHTML =
+            '<span class="qno">' + n + '</span>' +
+            '<input type="text" maxlength="5" data-ans="' + n + '" value="' + esc(val) + '" />' +
+            (sp ? '<span class="flag">' + esc(sp.mode) + '</span>' : '');
+          grid.appendChild(item);
+        });
+        wrap.appendChild(grid);
+        block.appendChild(wrap);
+
+        // 特殊答案調整
+        var spRow = document.createElement("div");
+        spRow.className = "special-row";
+        spRow.innerHTML =
+          '<div class="field"><label>特殊答案題號</label>' +
+            '<input type="number" min="1" data-sp-qno placeholder="題號" /></div>' +
+          '<div class="field"><label>調整方式</label>' +
+            '<select data-sp-mode><option value="">不調整</option><option>送分</option><option>開放給對</option></select></div>' +
+          '<div class="field grow"><label>調整內容／原因</label>' +
+            '<input type="text" data-sp-note placeholder="例如：題目有疑義，全體送分" /></div>' +
+          '<button type="button" class="btn btn-sm" data-sp-apply>套用</button>';
+        block.appendChild(spRow);
+
+        // 已標記的特殊答案清單
+        var spList = document.createElement("div");
+        spList.className = "sub";
+        spList.style.marginTop = "10px";
+        var spKeys = Object.keys(part.specials || {});
+        if (spKeys.length) {
+          spList.innerHTML = "已調整：" + spKeys.map(function (k) {
+            var s = part.specials[k];
+            return "第 " + k + " 題（" + esc(s.mode) + (s.note ? "：" + esc(s.note) : "") + "）";
+          }).join("、");
+        } else {
+          spList.textContent = "目前沒有特殊答案調整。";
+        }
+        block.appendChild(spList);
+
+        answersContainer.appendChild(block);
+      });
+    }
+
+    answersContainer.addEventListener("input", function (e) {
+      var el = e.target;
+      if (el.hasAttribute("data-ans")) {
+        var block = el.closest("[data-ans-part]");
+        var part = draft.parts.filter(function (p) { return p.id === block.getAttribute("data-ans-part"); })[0];
+        if (!part) return;
+        part.answers = part.answers || {};
+        part.answers[el.getAttribute("data-ans")] = el.value.toUpperCase().replace(/[^A-E]/g, "");
+        el.value = part.answers[el.getAttribute("data-ans")];
+      }
+    });
+
+    answersContainer.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-sp-apply]");
+      if (!btn) return;
+      var block = btn.closest("[data-ans-part]");
+      var part = draft.parts.filter(function (p) { return p.id === block.getAttribute("data-ans-part"); })[0];
+      if (!part) return;
+      var qnoEl = block.querySelector("[data-sp-qno]");
+      var modeEl = block.querySelector("[data-sp-mode]");
+      var noteEl = block.querySelector("[data-sp-note]");
+      var qno = qnoEl.value.trim();
+      var mode = modeEl.value;
+      var note = noteEl.value.trim();
+      if (!qno) { flash(editNotice, "請先填寫要調整的題號。"); return; }
+      var nums = parseRange(part.range);
+      if (nums.indexOf(parseInt(qno, 10)) === -1) {
+        flash(editNotice, "第 " + qno + " 題不在這個大題的題號範圍內。");
+        return;
+      }
+      part.specials = part.specials || {};
+      if (!mode) {
+        delete part.specials[qno];
+        flash(editNotice, "已取消第 " + qno + " 題的特殊答案調整。", true);
+      } else {
+        part.specials[qno] = { mode: mode, note: note };
+        flash(editNotice, "已將第 " + qno + " 題標記為「" + mode + "」。", true);
+      }
+      renderAnswers();
+    });
+
+    /* ---- 總分 ---- */
+    function updateGrandTotal() {
+      document.getElementById("grand-total").textContent = quizTotal(draft);
+    }
+
+    /* ---- 儲存 / 取消 ---- */
+    document.getElementById("btn-save").addEventListener("click", function () {
+      readForm();
+      if (!draft.name) { flash(editNotice, "請填寫測驗名稱。"); return; }
+      if (!draft.grade) { flash(editNotice, "請選擇年級。"); return; }
+      if (draft.parts.length === 0) { flash(editNotice, "請至少新增一個大題。"); return; }
+      for (var i = 0; i < draft.parts.length; i++) {
+        if (parseRange(draft.parts[i].range).length === 0) {
+          flash(editNotice, "大題 " + (i + 1) + " 的題號範圍無效，請填寫如「1-20」。");
+          return;
+        }
+      }
+      draft.updatedAt = nowISO();
+      draft.ownerId = draft.ownerId || currentOwnerId();
+      if (editingId) {
+        store.quizzes = store.quizzes.map(function (q) { return q.id === editingId ? draft : q; });
+      } else {
+        store.quizzes.push(draft);
+      }
+      if (!saveStore(store)) {
+        flash(editNotice, "儲存失敗：瀏覽器儲存空間可能已滿或被停用。");
+        return;
+      }
+      flash(listNotice, "已儲存「" + draft.name + "」。", true);
+      showList();
+    });
+
+    document.getElementById("btn-cancel").addEventListener("click", function () {
+      showList();
+    });
+
+    document.getElementById("btn-new").addEventListener("click", function () {
+      openEditor(null);
+    });
+
+    /* =========================================================
+     * 匯出 / 匯入
+     * ======================================================= */
+    document.getElementById("btn-export").addEventListener("click", function () {
+      var payload = {
+        app: "eel-quiz-helper",
+        schemaVersion: SCHEMA_VERSION,
+        ownerId: store.ownerId || currentOwnerId(),
+        exportedAt: nowISO(),
+        quizzes: store.quizzes
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var d = new Date();
+      var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      a.href = url;
+      a.download = "quiz-helper-backup-" + stamp + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      flash(listNotice, "已匯出 " + store.quizzes.length + " 筆測驗備份。", true);
+    });
+
+    document.getElementById("btn-import").addEventListener("click", function () {
+      document.getElementById("file-import").click();
+    });
+
+    document.getElementById("file-import").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(reader.result);
+          var incoming = Array.isArray(data) ? data : (data && data.quizzes);
+          if (!Array.isArray(incoming)) throw new Error("format");
+          var added = 0, updated = 0;
+          incoming.forEach(function (q) {
+            if (!q || !q.id) return;
+            var existing = store.quizzes.filter(function (x) { return x.id === q.id; })[0];
+            if (existing) {
+              store.quizzes = store.quizzes.map(function (x) { return x.id === q.id ? q : x; });
+              updated++;
+            } else {
+              store.quizzes.push(q);
+              added++;
+            }
+          });
+          saveStore(store);
+          renderList();
+          flash(listNotice, "匯入完成：新增 " + added + " 筆、更新 " + updated + " 筆。", true);
+        } catch (err) {
+          flash(listNotice, "匯入失敗：檔案格式不正確。");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    /* =========================================================
+     * 初始化
+     * ======================================================= */
+    renderList();
+  })();
+  </script>
+</body>
+</html>

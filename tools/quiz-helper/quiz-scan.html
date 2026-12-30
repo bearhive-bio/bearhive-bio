@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>掃描閱卷 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="輸入或貼上學生作答，依標準答案與特殊答案自動計分。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="quiz-common.css" />
+  <style>
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+      background: var(--bg-paper); width: 100%;
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .field textarea { resize: vertical; min-height: 90px; font-family: "JetBrains Mono", monospace; font-size: 0.86rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .row .field { flex: 1 1 160px; }
+    .ans-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .ans-item { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .ans-item .qno { font-size: 0.72rem; color: var(--text-muted); font-family: "JetBrains Mono", monospace; }
+    .ans-item input {
+      width: 46px; text-align: center; text-transform: uppercase; padding: 7px 4px;
+      border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: "JetBrains Mono", monospace;
+    }
+    .ans-item input:focus { outline: none; border-color: var(--primary); }
+    .ans-item.special input { border-color: var(--accent); background: var(--accent-soft); }
+    .ans-item .flag { font-size: 0.62rem; color: var(--accent); font-weight: 700; }
+    .ans-item .mark { font-size: 0.62rem; font-weight: 700; }
+    .ans-item .mark.ok { color: var(--primary); }
+    .ans-item .mark.bad { color: var(--danger); }
+    .score-big { font-size: 1.6rem; font-weight: 700; color: var(--primary); font-family: "JetBrains Mono", monospace; }
+    .student-row { cursor: pointer; }
+    .student-row:hover td { background: var(--primary-soft); }
+    .student-row.active td { background: var(--primary-soft); }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" id="back-link" href="quiz-info.html">← 回測驗資訊</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow mono">SCAN</div>
+    <h1>掃描閱卷</h1>
+    <p class="lead" id="lead">輸入或貼上學生的作答，系統依標準答案與特殊答案自動計分。</p>
+
+    <div id="content"></div>
+  </main>
+
+  <footer>華興中學－阿熊老師開發</footer>
+
+  <script src="quiz-store.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var S = window.QuizStore;
+    var id = S.queryParam("id");
+    var quiz = id ? S.getQuiz(id) : null;
+    var root = document.getElementById("content");
+    var notice = null;
+
+    if (!quiz) {
+      root.innerHTML = '<div class="panel"><p>找不到這場測驗，請回到 <a href="quiz-info.html" style="color:var(--primary);text-decoration:underline">測驗資訊</a> 重新進入。</p></div>';
+      return;
+    }
+    document.getElementById("back-link").href = "quiz-home.html?id=" + encodeURIComponent(quiz.id);
+    document.getElementById("back-link").textContent = "← 回測驗功能頁";
+    document.title = "掃描閱卷 ｜ " + (quiz.name || "測驗");
+
+    var qs = S.questionList(quiz);
+    var activeStudentId = null;
+
+    function flash(msg, ok) {
+      if (!notice) return;
+      notice.textContent = msg;
+      notice.classList.add("show");
+      notice.classList.toggle("ok", !!ok);
+      clearTimeout(notice._t);
+      notice._t = setTimeout(function () { notice.classList.remove("show"); }, 3200);
+    }
+
+    function render() {
+      var students = S.studentList(quiz);
+      var html = "";
+
+      html += '<div class="panel">' +
+        '<div class="panel-head"><h2>新增學生</h2><span class="hint">座號可留空</span></div>' +
+        '<div class="row">' +
+          '<div class="field"><label for="st-seat">座號</label><input type="text" id="st-seat" placeholder="例如：12" /></div>' +
+          '<div class="field"><label for="st-name">姓名</label><input type="text" id="st-name" placeholder="例如：王小明" /></div>' +
+          '<button type="button" class="btn btn-primary" id="btn-add-student">＋ 新增學生</button>' +
+        '</div>' +
+        '<div class="notice" id="notice" role="status"></div>' +
+      '</div>';
+
+      html += '<div class="panel">' +
+        '<div class="panel-head"><h2>學生名單（' + students.length + ' 人）</h2>' +
+        '<span class="hint">點一列即可輸入該生作答</span></div>';
+
+      if (students.length === 0) {
+        html += '<p class="muted">尚未建立學生。先在上方新增學生，或使用下方「批次貼上」一次匯入全班。</p>';
+      } else {
+        html += '<div class="table-wrap"><table class="data"><thead><tr>' +
+          '<th>座號</th><th>姓名</th><th>已作答</th><th>得分</th><th>滿分</th><th></th>' +
+          '</tr></thead><tbody>';
+        students.forEach(function (st) {
+          var g = S.gradeStudent(quiz, st.answers || {});
+          var answered = 0;
+          qs.forEach(function (q) { if (st.answers && st.answers[String(q.qno)]) answered++; });
+          html += '<tr class="student-row' + (st.id === activeStudentId ? ' active' : '') + '" data-student="' + st.id + '">' +
+            '<td>' + S.esc(st.seat || "—") + '</td>' +
+            '<td>' + S.esc(st.name || "（未命名）") + '</td>' +
+            '<td>' + answered + ' / ' + qs.length + '</td>' +
+            '<td><strong>' + g.total + '</strong></td>' +
+            '<td>' + g.maxTotal + '</td>' +
+            '<td><button type="button" class="btn btn-sm btn-danger" data-del-student="' + st.id + '">刪除</button></td>' +
+            '</tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+      html += '</div>';
+
+      // 作答輸入區
+      if (activeStudentId) {
+        var st = S.ensureResponses(quiz)[activeStudentId];
+        if (st) {
+          var g = S.gradeStudent(quiz, st.answers || {});
+          html += '<div class="panel" id="answer-panel">' +
+            '<div class="panel-head"><h2>作答輸入：' + S.esc(st.name || "（未命名）") +
+            (st.seat ? '（座號 ' + S.esc(st.seat) + '）' : '') + '</h2>' +
+            '<span class="hint">單選填 A–E；複選可填多個字母，例如 ABD</span></div>' +
+            '<div class="ans-grid">';
+          qs.forEach(function (q) {
+            var d = g.details.filter(function (x) { return x.qno === q.qno; })[0];
+            var val = (st.answers && st.answers[String(q.qno)]) || "";
+            var cls = "ans-item" + (q.special ? " special" : "");
+            html += '<div class="' + cls + '">' +
+              '<span class="qno">' + q.qno + '</span>' +
+              '<input type="text" maxlength="5" data-ans="' + q.qno + '" value="' + S.esc(val) + '" />' +
+              (q.special ? '<span class="flag">' + S.esc(q.special.mode) + '</span>' : '') +
+              (val ? '<span class="mark ' + (d.correct ? 'ok' : 'bad') + '">' + (d.correct ? '✓' : '✗') + '</span>' : '') +
+              '</div>';
+          });
+          html += '</div>' +
+            '<div class="actions">' +
+              '<span class="score-big" id="live-score">' + g.total + '</span>' +
+              '<span class="muted" style="align-self:center">/ ' + g.maxTotal + ' 分</span>' +
+              '<button type="button" class="btn btn-primary" id="btn-save-answers">儲存並計分</button>' +
+              '<button type="button" class="btn btn-ghost" id="btn-close-answers">收起</button>' +
+            '</div>' +
+            '<div class="notice" id="answer-notice" role="status"></div>' +
+          '</div>';
+        }
+      }
+
+      // 批次貼上
+      html += '<div class="panel">' +
+        '<div class="panel-head"><h2>批次貼上作答</h2><span class="hint">每行一位學生</span></div>' +
+        '<p class="muted" style="margin-bottom:10px">格式：<span class="mono">座號,姓名,答案字串</span>，答案字串依題號順序排列，例如 <span class="mono">12,王小明,ABCDEABCDE</span>。若該生已存在（同座號或同姓名）會更新作答。</p>' +
+        '<div class="field"><textarea id="bulk-text" placeholder="1,王小明,ABCDEABCDE&#10;2,陳小華,ABCEEABCDE"></textarea></div>' +
+        '<div class="actions"><button type="button" class="btn btn-primary" id="btn-bulk">匯入並計分</button></div>' +
+        '<div class="notice" id="bulk-notice" role="status"></div>' +
+      '</div>';
+
+      root.innerHTML = html;
+      notice = document.getElementById("notice");
+      bind();
+    }
+
+    function bind() {
+      var addBtn = document.getElementById("btn-add-student");
+      if (addBtn) addBtn.addEventListener("click", function () {
+        var seat = document.getElementById("st-seat").value.trim();
+        var name = document.getElementById("st-name").value.trim();
+        if (!name && !seat) { flash("請至少填寫姓名或座號。"); return; }
+        var st = S.addStudent(quiz, name, seat);
+        S.saveQuiz(quiz);
+        activeStudentId = st.id;
+        render();
+        flash("已新增學生「" + (st.name || st.seat) + "」。", true);
+      });
+
+      root.querySelectorAll(".student-row").forEach(function (tr) {
+        tr.addEventListener("click", function (e) {
+          if (e.target.closest("[data-del-student]")) return;
+          activeStudentId = tr.getAttribute("data-student");
+          render();
+          var p = document.getElementById("answer-panel");
+          if (p) p.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      root.querySelectorAll("[data-del-student]").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var sid = btn.getAttribute("data-del-student");
+          var r = S.ensureResponses(quiz);
+          delete r[sid];
+          if (activeStudentId === sid) activeStudentId = null;
+          S.saveQuiz(quiz);
+          render();
+        });
+      });
+
+      var saveBtn = document.getElementById("btn-save-answers");
+      if (saveBtn) saveBtn.addEventListener("click", function () {
+        var st = S.ensureResponses(quiz)[activeStudentId];
+        if (!st) return;
+        st.answers = st.answers || {};
+        root.querySelectorAll("#answer-panel [data-ans]").forEach(function (inp) {
+          var qno = inp.getAttribute("data-ans");
+          var v = inp.value.toUpperCase().replace(/[^A-E]/g, "");
+          if (v) st.answers[qno] = v; else delete st.answers[qno];
+        });
+        st.updatedAt = S.nowISO();
+        S.saveQuiz(quiz);
+        render();
+        var n = document.getElementById("answer-notice");
+        if (n) { n.textContent = "已儲存並計分。"; n.classList.add("show", "ok"); }
+      });
+
+      var closeBtn = document.getElementById("btn-close-answers");
+      if (closeBtn) closeBtn.addEventListener("click", function () {
+        activeStudentId = null;
+        render();
+      });
+
+      var bulkBtn = document.getElementById("btn-bulk");
+      if (bulkBtn) bulkBtn.addEventListener("click", function () {
+        var text = document.getElementById("bulk-text").value;
+        var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var bn = document.getElementById("bulk-notice");
+        if (lines.length === 0) {
+          bn.textContent = "請先貼上資料。"; bn.classList.add("show"); bn.classList.remove("ok"); return;
+        }
+        var r = S.ensureResponses(quiz);
+        var added = 0, updated = 0, bad = 0;
+        lines.forEach(function (line) {
+          var parts = line.split(/[,，\t]/).map(function (x) { return x.trim(); });
+          if (parts.length < 3) { bad++; return; }
+          var seat = parts[0], name = parts[1], ansStr = parts.slice(2).join("").toUpperCase().replace(/[^A-E]/g, "");
+          var existing = Object.keys(r).map(function (k) { return r[k]; }).filter(function (s) {
+            return (seat && s.seat === seat) || (name && s.name === name);
+          })[0];
+          var st = existing || S.addStudent(quiz, name, seat);
+          if (existing) updated++; else added++;
+          st.answers = {};
+          for (var i = 0; i < qs.length && i < ansStr.length; i++) {
+            st.answers[String(qs[i].qno)] = ansStr[i];
+          }
+          st.updatedAt = S.nowISO();
+        });
+        S.saveQuiz(quiz);
+        render();
+        var bn2 = document.getElementById("bulk-notice");
+        bn2.textContent = "匯入完成：新增 " + added + " 人、更新 " + updated + " 人" + (bad ? "、" + bad + " 行格式錯誤已略過" : "") + "。";
+        bn2.classList.add("show", "ok");
+      });
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>

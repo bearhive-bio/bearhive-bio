@@ -207,12 +207,12 @@
         <span class="action-tag">尚未開放 →</span>
       </button>
 
-      <button type="button" class="action-card" data-pending="測驗資訊">
+      <a class="action-card" href="quiz-info.html">
         <span class="action-icon">📝</span>
         <h2>測驗資訊</h2>
-        <p>設定測驗名稱、題數與選項數等考試資訊。</p>
-        <span class="action-tag">尚未開放 →</span>
-      </button>
+        <p>建立與管理測驗：設定大題與配分、輸入標準答案、調整特殊答案。</p>
+        <span class="action-tag">開啟測驗資訊 →</span>
+      </a>
 
       <a class="action-card primary" href="https://static.teamily.ai/sites/62b0152f-0c50-43fc-be57-4204499511d7/webpages/answer-sheet-generator_v6/index.html" target="_blank" rel="noopener">
         <span class="action-icon">🖨️</span>
@@ -240,7 +240,7 @@
     const notice = document.getElementById("notice");
     document.querySelectorAll("[data-pending]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        notice.textContent = `「${btn.dataset.pending}」功能尚未開放，目前只有「印答案卡」可以使用。`;
+        notice.textContent = `「${btn.dataset.pending}」功能尚未開放，目前可使用「測驗資訊」與「印答案卡」。`;
         notice.classList.add("show");
       });
     });

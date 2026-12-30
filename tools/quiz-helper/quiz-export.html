@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>匯出成績 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="匯出成績總表（CSV）與逐題作答明細。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="quiz-common.css" />
+  <style>
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+    .preview { margin-top: 16px; max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .preview table { font-size: 0.8rem; }
+    .preview th, .preview td { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" id="back-link" href="quiz-info.html">← 回測驗資訊</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow mono">EXPORT</div>
+    <h1>匯出成績</h1>
+    <p class="lead" id="lead">匯出成績總表（CSV）與逐題作答明細，可直接用 Excel 開啟。</p>
+    <div id="content"></div>
+  </main>
+
+  <footer>華興中學－阿熊老師開發</footer>
+
+  <script src="quiz-store.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var S = window.QuizStore;
+    var id = S.queryParam("id");
+    var quiz = id ? S.getQuiz(id) : null;
+    var root = document.getElementById("content");
+
+    if (!quiz) {
+      root.innerHTML = '<div class="panel"><p>找不到這場測驗，請回到 <a href="quiz-info.html" style="color:var(--primary);text-decoration:underline">測驗資訊</a> 重新進入。</p></div>';
+      return;
+    }
+    document.getElementById("back-link").href = "quiz-home.html?id=" + encodeURIComponent(quiz.id);
+    document.getElementById("back-link").textContent = "← 回測驗功能頁";
+    document.title = "匯出成績 ｜ " + (quiz.name || "測驗");
+
+    var qs = S.questionList(quiz);
+    var students = S.studentList(quiz);
+
+    function csvCell(v) {
+      var s = String(v == null ? "" : v);
+      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+    function toCSV(rows) {
+      return "\uFEFF" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+    }
+    function download(filename, text) {
+      var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function safeName(s) {
+      return String(s || "quiz").replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, "_");
+    }
+
+    function buildSummaryRows() {
+      var rows = [["座號", "姓名", "總分", "滿分", "答對題數", "總題數"]];
+      students.forEach(function (st) {
+        var g = S.gradeStudent(quiz, st.answers || {});
+        rows.push([
+          st.seat || "", st.name || "", g.total, g.maxTotal,
+          g.details.filter(function (d) { return d.correct; }).length, g.details.length
+        ]);
+      });
+      return rows;
+    }
+
+    function buildDetailRows() {
+      var head = ["座號", "姓名", "總分"];
+      qs.forEach(function (q) { head.push("第" + q.qno + "題"); });
+      var rows = [head];
+      students.forEach(function (st) {
+        var g = S.gradeStudent(quiz, st.answers || {});
+        var row = [st.seat || "", st.name || "", g.total];
+        g.details.forEach(function (d) {
+          row.push((d.answer || "-") + "(" + d.score + ")");
+        });
+        rows.push(row);
+      });
+      return rows;
+    }
+
+    var html = '<div class="panel">' +
+      '<div class="panel-head"><h2>' + S.esc(quiz.name || "（未命名測驗）") + '</h2>' +
+      '<span class="hint">' + students.length + ' 位學生 / ' + qs.length + ' 題 / 滿分 ' + S.quizTotal(quiz) + '</span></div>';
+
+    if (students.length === 0) {
+      html += '<p class="muted">這場測驗還沒有學生作答資料，目前只能匯出空白表頭。請先到 <a href="quiz-scan.html?id=' + encodeURIComponent(quiz.id) + '" style="color:var(--primary);text-decoration:underline">掃描閱卷</a> 建立學生。</p>';
+    }
+
+    html += '<div class="actions">' +
+      '<button type="button" class="btn btn-primary" id="btn-summary">下載成績總表（CSV）</button>' +
+      '<button type="button" class="btn" id="btn-detail">下載逐題作答明細（CSV）</button>' +
+      '</div>' +
+      '<div class="notice" id="notice" role="status"></div>' +
+      '</div>';
+
+    html += '<div class="panel"><div class="panel-head"><h2>成績總表預覽</h2><span class="hint">前 20 列</span></div>' +
+      '<div class="preview"><table class="data"><thead><tr>' +
+      '<th>座號</th><th>姓名</th><th>總分</th><th>滿分</th><th>答對題數</th><th>總題數</th>' +
+      '</tr></thead><tbody>';
+    buildSummaryRows().slice(1, 21).forEach(function (r) {
+      html += '<tr>' + r.map(function (c) { return '<td>' + S.esc(c) + '</td>'; }).join("") + '</tr>';
+    });
+    if (students.length === 0) html += '<tr><td colspan="6" class="muted">（尚無資料）</td></tr>';
+    html += '</tbody></table></div></div>';
+
+    root.innerHTML = html;
+
+    var notice = document.getElementById("notice");
+    function flash(msg) {
+      notice.textContent = msg; notice.classList.add("show", "ok");
+      clearTimeout(notice._t);
+      notice._t = setTimeout(function () { notice.classList.remove("show"); }, 3200);
+    }
+
+    document.getElementById("btn-summary").addEventListener("click", function () {
+      download(safeName(quiz.name) + "_成績總表.csv", toCSV(buildSummaryRows()));
+      flash("已下載成績總表。");
+    });
+    document.getElementById("btn-detail").addEventListener("click", function () {
+      download(safeName(quiz.name) + "_逐題作答明細.csv", toCSV(buildDetailRows()));
+      flash("已下載逐題作答明細。");
+    });
+  })();
+  </script>
+</body>
+</html>

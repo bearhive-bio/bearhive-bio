@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>複查試卷 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="逐題檢視學生作答與得分，可手動修正答案，並查看特殊答案調整的影響。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="quiz-common.css" />
+  <style>
+    .layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: start; }
+    .student-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; box-shadow: var(--shadow-sm); max-height: 70vh; overflow-y: auto; }
+    .student-list button { display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 0.9rem; text-align: left; }
+    .student-list button:hover { background: var(--bg-subtle); }
+    .student-list button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .student-list .sc { font-family: "JetBrains Mono", monospace; font-size: 0.82rem; }
+    .q-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .q-row:last-child { border-bottom: none; }
+    .q-no { width: 34px; font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--text-muted); }
+    .q-ans { width: 60px; text-align: center; text-transform: uppercase; padding: 6px 4px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: "JetBrains Mono", monospace; }
+    .q-ans:focus { outline: none; border-color: var(--primary); }
+    .q-key { font-family: "JetBrains Mono", monospace; font-size: 0.86rem; color: var(--text-muted); min-width: 70px; }
+    .q-status { font-size: 0.8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+    .q-status.ok { background: var(--primary-soft); color: var(--primary); }
+    .q-status.bad { background: var(--danger-soft); color: var(--danger); }
+    .q-status.sp { background: var(--accent-soft); color: #7A4A16; }
+    .q-status.na { background: var(--bg-subtle); color: var(--text-muted); }
+    .q-score { font-family: "JetBrains Mono", monospace; font-weight: 600; min-width: 46px; text-align: right; }
+    .q-score.neg { color: var(--danger); }
+    .q-special { font-size: 0.76rem; color: #7A4A16; background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; }
+    .summary { display: flex; flex-wrap: wrap; gap: 18px; align-items: baseline; margin-bottom: 14px; }
+    .summary .big { font-size: 1.7rem; font-weight: 700; color: var(--primary); font-family: "JetBrains Mono", monospace; }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .student-list { max-height: 240px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" id="back-link" href="quiz-info.html">← 回測驗資訊</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow mono">REVIEW</div>
+    <h1>複查試卷</h1>
+    <p class="lead" id="lead">逐題檢視每位學生的作答與得分，可手動修正答案，並查看特殊答案調整的影響。</p>
+    <div id="content"></div>
+  </main>
+
+  <footer>華興中學－阿熊老師開發</footer>
+
+  <script src="quiz-store.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var S = window.QuizStore;
+    var id = S.queryParam("id");
+    var quiz = id ? S.getQuiz(id) : null;
+    var root = document.getElementById("content");
+
+    if (!quiz) {
+      root.innerHTML = '<div class="panel"><p>找不到這場測驗，請回到 <a href="quiz-info.html" style="color:var(--primary);text-decoration:underline">測驗資訊</a> 重新進入。</p></div>';
+      return;
+    }
+    document.getElementById("back-link").href = "quiz-home.html?id=" + encodeURIComponent(quiz.id);
+    document.getElementById("back-link").textContent = "← 回測驗功能頁";
+    document.title = "複查試卷 ｜ " + (quiz.name || "測驗");
+
+    var qs = S.questionList(quiz);
+    var activeId = null;
+
+    function render() {
+      var students = S.studentList(quiz);
+      if (!activeId && students.length) activeId = students[0].id;
+
+      var html = "";
+      if (students.length === 0) {
+        html = '<div class="panel"><p class="muted">這場測驗還沒有學生作答資料。請先到 <a href="quiz-scan.html?id=' + encodeURIComponent(quiz.id) + '" style="color:var(--primary);text-decoration:underline">掃描閱卷</a> 建立學生並輸入作答。</p></div>';
+        root.innerHTML = html;
+        return;
+      }
+
+      html += '<div class="layout">';
+      html += '<div class="student-list">';
+      students.forEach(function (st) {
+        var g = S.gradeStudent(quiz, st.answers || {});
+        html += '<button type="button" data-student="' + st.id + '" class="' + (st.id === activeId ? 'active' : '') + '">' +
+          '<span>' + S.esc(st.seat ? st.seat + '. ' : '') + S.esc(st.name || "（未命名）") + '</span>' +
+          '<span class="sc">' + g.total + '</span></button>';
+      });
+      html += '</div>';
+
+      var st = S.ensureResponses(quiz)[activeId];
+      var g = S.gradeStudent(quiz, st.answers || {});
+      html += '<div class="panel">' +
+        '<div class="panel-head"><h2>' + S.esc(st.name || "（未命名）") +
+        (st.seat ? '（座號 ' + S.esc(st.seat) + '）' : '') + '</h2>' +
+        '<span class="hint">修改答案後按「儲存修正」重新計分</span></div>' +
+        '<div class="summary"><span class="big">' + g.total + '</span><span class="muted">/ ' + g.maxTotal + ' 分</span>' +
+        '<span class="muted">答對 ' + g.details.filter(function (d) { return d.correct; }).length + ' 題 / 共 ' + g.details.length + ' 題</span></div>';
+
+      html += '<div class="table-wrap"><table class="data"><thead><tr>' +
+        '<th>題號</th><th>學生作答</th><th>標準答案</th><th>狀態</th><th style="text-align:right">得分</th>' +
+        '</tr></thead><tbody>';
+      g.details.forEach(function (d) {
+        var cls = d.status === "正確" ? "ok" : (d.status === "未作答" ? "na" : (d.special ? "sp" : "bad"));
+        html += '<tr>' +
+          '<td class="q-no">' + d.qno + '</td>' +
+          '<td><input class="q-ans" type="text" maxlength="5" data-ans="' + d.qno + '" value="' + S.esc(d.answer) + '" /></td>' +
+          '<td class="q-key">' + S.esc(d.correctAnswer || "—") + '</td>' +
+          '<td><span class="q-status ' + cls + '">' + S.esc(d.status) + '</span>' +
+            (d.special ? ' <span class="q-special">' + S.esc(d.special.mode) + (d.special.note ? '：' + S.esc(d.special.note) : '') + '</span>' : '') +
+          '</td>' +
+          '<td class="q-score' + (d.score < 0 ? ' neg' : '') + '">' + d.score + '</td>' +
+          '</tr>';
+      });
+      html += '</tbody></table></div>';
+
+      html += '<div class="actions">' +
+        '<button type="button" class="btn btn-primary" id="btn-save">儲存修正</button>' +
+        '<button type="button" class="btn btn-ghost" id="btn-reset">還原為儲存的作答</button>' +
+        '</div>' +
+        '<div class="notice" id="notice" role="status"></div>' +
+        '</div>';
+
+      html += '</div>';
+      root.innerHTML = html;
+      bind();
+    }
+
+    function bind() {
+      root.querySelectorAll(".student-list button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          activeId = b.getAttribute("data-student");
+          render();
+        });
+      });
+
+      var saveBtn = document.getElementById("btn-save");
+      if (saveBtn) saveBtn.addEventListener("click", function () {
+        var st = S.ensureResponses(quiz)[activeId];
+        if (!st) return;
+        st.answers = st.answers || {};
+        root.querySelectorAll("[data-ans]").forEach(function (inp) {
+          var qno = inp.getAttribute("data-ans");
+          var v = inp.value.toUpperCase().replace(/[^A-E]/g, "");
+          if (v) st.answers[qno] = v; else delete st.answers[qno];
+        });
+        st.updatedAt = S.nowISO();
+        S.saveQuiz(quiz);
+        render();
+        var n = document.getElementById("notice");
+        if (n) { n.textContent = "已儲存修正並重新計分。"; n.classList.add("show", "ok"); }
+      });
+
+      var resetBtn = document.getElementById("btn-reset");
+      if (resetBtn) resetBtn.addEventListener("click", function () { render(); });
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>
