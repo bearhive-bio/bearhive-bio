@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>班級資料 ｜ 隨堂考小幫手 ｜ 阿熊老師的環境生態研究室</title>
+  <meta name="description" content="隨堂考小幫手的班級資料：建立與管理班級、學生名單（座號、姓名），供掃描閱卷等頁面選用。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="quiz-common.css" />
+  <style>
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .count-badge { font-size: 0.85rem; color: var(--text-muted); }
+    .class-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .class-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .class-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+    .class-title { font-size: 1.1rem; font-weight: 600; }
+    .class-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .class-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+      background: var(--bg-paper); width: 100%;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 8px; }
+    .field-grid .full { grid-column: 1 / -1; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .row .field { flex: 1 1 150px; }
+    .student-table input {
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; background: #fff; width: 100%;
+    }
+    .student-table input:focus { outline: none; border-color: var(--primary); }
+    .student-table td { vertical-align: middle; }
+    .student-table .seat-cell { width: 90px; }
+    .student-table .act-cell { width: 80px; text-align: right; }
+    .empty { text-align: center; padding: 56px 24px; background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
+    .empty h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text-main); }
+    .section-block { margin-top: 26px; }
+    .section-block h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .section-block .sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(34,39,36,0.45); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: var(--bg-card); border-radius: var(--radius-md); padding: 26px; max-width: 420px; width: 100%; box-shadow: var(--shadow-md); }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 10px; }
+    .modal p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .csv-help { font-size: 0.88rem; color: var(--text-muted); }
+    .csv-help summary { cursor: pointer; font-weight: 600; color: var(--text-main); padding: 4px 0; }
+    .csv-help ul { margin: 8px 0 0 18px; line-height: 1.7; }
+    .csv-help ul ul { margin: 4px 0 4px 16px; }
+    @media (max-width: 720px) {
+      .class-list { grid-template-columns: 1fr; }
+      .field-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark">EEL</span>
+        <span>阿熊老師的環境生態研究室</span>
+      </a>
+      <a class="back-link" href="index.html">← 回隨堂考小幫手</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow mono">CLASS DATA</div>
+    <h1>班級資料</h1>
+    <p class="lead">建立與管理班級、學生名單（座號、姓名）。資料存在這台裝置的瀏覽器裡，之後在「掃描閱卷」等頁面可以直接選用整班名單。</p>
+
+    <!-- ============ 列表檢視 ============ -->
+    <section id="view-list">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="count-badge" id="count-badge">共 0 個班級</span>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-sm" id="btn-export">匯出備份</button>
+          <button type="button" class="btn btn-sm" id="btn-import">匯入備份</button>
+          <input type="file" id="file-import" accept="text/csv,.csv" class="hidden" />
+          <button type="button" class="btn btn-primary" id="btn-new">＋ 新增班級</button>
+        </div>
+      </div>
+
+      <!-- 從 CSV 建立班級 -->
+      <div class="panel" id="csv-panel" style="margin-bottom:20px">
+        <div class="panel-head">
+          <h2>從 CSV 檔建立班級</h2>
+          <span class="hint">選一個 CSV 檔即可匯入</span>
+        </div>
+        <p class="sub" style="margin-bottom:12px">不限定只能是本頁匯出的格式。老師自己用 Excel／Google 試算表做的班級名單 CSV 也可以直接讀進來，會自動建立班級與學生名單。</p>
+        <div class="row" style="align-items:center;margin-bottom:14px">
+          <div class="field" style="flex:1 1 260px">
+            <label for="file-roster">選擇 CSV 檔</label>
+            <input type="file" id="file-roster" accept="text/csv,.csv,text/plain" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-roster-import">匯入並建立班級</button>
+        </div>
+        <details class="csv-help">
+          <summary>支援的欄位與格式說明</summary>
+          <ul>
+            <li><strong>分隔符</strong>：逗號、Tab、分號都可以（自動偵測）。</li>
+            <li><strong>標題列欄位</strong>（欄位順序不拘、名稱不分大小寫）：
+              <ul>
+                <li>座號：<span class="mono">座號</span>、<span class="mono">學號</span>、<span class="mono">號碼</span>、<span class="mono">編號</span>、<span class="mono">序號</span>、<span class="mono">seat</span>、<span class="mono">no</span>、<span class="mono">number</span>、<span class="mono">id</span></li>
+                <li>姓名：<span class="mono">姓名</span>、<span class="mono">名字</span>、<span class="mono">學生姓名</span>、<span class="mono">學生</span>、<span class="mono">name</span>、<span class="mono">student</span></li>
+                <li>班級：<span class="mono">班級</span>、<span class="mono">班級名稱</span>、<span class="mono">班別</span>、<span class="mono">班</span>、<span class="mono">class</span>、<span class="mono">classname</span></li>
+                <li>年級：<span class="mono">年級</span>、<span class="mono">grade</span>；備註：<span class="mono">備註</span>、<span class="mono">說明</span>、<span class="mono">note</span>、<span class="mono">remark</span></li>
+              </ul>
+            </li>
+            <li><strong>沒有標題列</strong>：第一欄當座號、第二欄當姓名（只有一欄時，數字視為座號、其餘視為姓名）。</li>
+            <li><strong>多個班級</strong>：檔案有「班級」欄且值不同，會自動拆成多個班級；沒有「班級」欄時，以檔名作為班級名稱。</li>
+            <li><strong>合併規則</strong>：同名班級會更新（覆蓋）該班名單；不同名則新增班級。</li>
+            <li><strong>編碼</strong>：UTF-8（含 BOM 或不含皆可）。</li>
+          </ul>
+          <p class="sub" style="margin-top:8px">範例：<span class="mono">座號,姓名</span> 或 <span class="mono">班級,年級,座號,姓名</span> 或 <span class="mono">學號	姓名</span>（Tab 分隔）。</p>
+        </details>
+        <div class="notice" id="roster-notice" role="status"></div>
+      </div>
+
+      <div class="class-list" id="class-list"></div>
+
+      <div class="empty hidden" id="empty-state">
+        <h3>還沒有任何班級</h3>
+        <p>點右上角「＋ 新增班級」建立第一個班級，填入座號與姓名後就會出現在這裡。</p>
+      </div>
+
+      <div class="notice" id="list-notice" role="status"></div>
+    </section>
+
+    <!-- ============ 編輯檢視 ============ -->
+    <section id="view-edit" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="edit-title">新增班級</h2>
+          <span class="hint">＊為必填欄位</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label for="c-name">班級名稱 ＊</label>
+            <input type="text" id="c-name" placeholder="例如：高二 3 班" />
+          </div>
+          <div class="field">
+            <label for="c-grade">年級</label>
+            <select id="c-grade">
+              <option value="">請選擇</option>
+              <option>高一</option><option>高二</option><option>高三</option>
+              <option>國七</option><option>國八</option><option>國九</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-note">備註</label>
+            <input type="text" id="c-note" placeholder="例如：生物選修班" />
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>學生名單</h3>
+          <p class="sub">逐筆新增座號與姓名，或使用下方「批次貼上」一次匯入整班。</p>
+
+          <div class="row" style="margin-bottom:14px">
+            <div class="field"><label for="st-seat">座號</label><input type="text" id="st-seat" placeholder="例如：12" /></div>
+            <div class="field"><label for="st-name">姓名</label><input type="text" id="st-name" placeholder="例如：王小明" /></div>
+            <button type="button" class="btn btn-primary" id="btn-add-student">＋ 新增學生</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data student-table">
+              <thead><tr><th class="seat-cell">座號</th><th>姓名</th><th class="act-cell"></th></tr></thead>
+              <tbody id="student-body"></tbody>
+            </table>
+          </div>
+          <p class="sub" id="student-empty" style="margin-top:12px">尚未新增學生。</p>
+
+          <div class="section-block">
+            <h3>批次貼上</h3>
+            <p class="sub">每行一位學生，格式：<span class="mono">座號,姓名</span>（也接受 <span class="mono">座號 姓名</span> 或 <span class="mono">座號&#9;姓名</span>）。</p>
+            <div class="field"><textarea id="bulk-text" placeholder="1,王小明&#10;2,陳小華&#10;3,林小美"></textarea></div>
+            <div class="form-actions" style="justify-content:flex-start;margin-top:12px">
+              <button type="button" class="btn btn-primary" id="btn-bulk">匯入名單</button>
+            </div>
+            <div class="notice" id="bulk-notice" role="status"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cancel">取消</button>
+          <button type="button" class="btn btn-primary" id="btn-save">儲存班級</button>
+        </div>
+
+        <div class="notice" id="edit-notice" role="status"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>華興中學－阿熊老師開發</footer>
+
+  <!-- 刪除確認 -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">刪除班級</h3>
+      <p id="modal-text">確定要刪除這個班級嗎？此動作無法復原。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">取消</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quiz-store.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var S = window.QuizStore;
+
+    var viewList = document.getElementById("view-list");
+    var viewEdit = document.getElementById("view-edit");
+    var listNotice = document.getElementById("list-notice");
+    var editNotice = document.getElementById("edit-notice");
+
+    function showList() {
+      viewEdit.classList.add("hidden");
+      viewList.classList.remove("hidden");
+      renderList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function showEdit() {
+      viewList.classList.add("hidden");
+      viewEdit.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function flash(el, msg, ok) {
+      el.textContent = msg;
+      el.classList.add("show");
+      el.classList.toggle("ok", !!ok);
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.remove("show"); }, 3200);
+    }
+
+    /* ---------- 列表 ---------- */
+    function renderList() {
+      var store = S.loadClasses();
+      var listEl = document.getElementById("class-list");
+      var emptyEl = document.getElementById("empty-state");
+      var badge = document.getElementById("count-badge");
+      var arr = store.classes.slice().sort(function (a, b) {
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+
+      badge.textContent = "共 " + arr.length + " 個班級";
+      listEl.innerHTML = "";
+
+      if (arr.length === 0) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      arr.forEach(function (c) {
+        var card = document.createElement("div");
+        card.className = "class-card";
+        card.setAttribute("data-class-id", c.id);
+        card.innerHTML =
+          '<div class="class-title">' + S.esc(c.name || "（未命名班級）") + '</div>' +
+          '<div class="class-meta">' +
+            (c.grade ? '<span class="chip grade">' + S.esc(c.grade) + '</span>' : '') +
+            '<span class="chip">' + S.classStudentCount(c) + ' 位學生</span>' +
+            (c.note ? '<span class="chip">' + S.esc(c.note) + '</span>' : '') +
+          '</div>' +
+          '<div class="class-actions">' +
+            '<button type="button" class="btn btn-sm" data-act="edit" data-id="' + c.id + '">查看／編輯</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-act="del" data-id="' + c.id + '">刪除</button>' +
+          '</div>';
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById("class-list").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-id");
+      if (btn.getAttribute("data-act") === "edit") openEditor(id);
+      else if (btn.getAttribute("data-act") === "del") askDelete(id);
+    });
+
+    /* ---------- 刪除 ---------- */
+    var pendingDeleteId = null;
+    var backdrop = document.getElementById("modal-backdrop");
+    function askDelete(id) {
+      pendingDeleteId = id;
+      var c = S.getClass(id);
+      document.getElementById("modal-text").textContent =
+        "確定要刪除「" + (c ? c.name : "這個班級") + "」嗎？此動作無法復原。";
+      backdrop.classList.add("show");
+    }
+    document.getElementById("modal-cancel").addEventListener("click", function () {
+      backdrop.classList.remove("show");
+      pendingDeleteId = null;
+    });
+    document.getElementById("modal-confirm").addEventListener("click", function () {
+      if (pendingDeleteId) {
+        S.deleteClass(pendingDeleteId);
+        flash(listNotice, "已刪除班級。", true);
+      }
+      backdrop.classList.remove("show");
+      pendingDeleteId = null;
+      renderList();
+    });
+
+    /* ---------- 編輯器 ---------- */
+    var editingId = null;
+    var draft = null;
+
+    function blankClass() {
+      return {
+        id: "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8),
+        name: "",
+        grade: "",
+        note: "",
+        students: [],
+        createdAt: S.nowISO(),
+        updatedAt: S.nowISO(),
+        ownerId: "local-device",
+        syncState: "local"
+      };
+    }
+
+    function openEditor(id) {
+      if (id) {
+        var found = S.getClass(id);
+        if (!found) return;
+        editingId = id;
+        draft = JSON.parse(JSON.stringify(found));
+        document.getElementById("edit-title").textContent = "編輯班級";
+      } else {
+        editingId = null;
+        draft = blankClass();
+        document.getElementById("edit-title").textContent = "新增班級";
+      }
+      if (!draft.students) draft.students = [];
+      fillForm();
+      showEdit();
+    }
+
+    function fillForm() {
+      document.getElementById("c-name").value = draft.name || "";
+      document.getElementById("c-grade").value = draft.grade || "";
+      document.getElementById("c-note").value = draft.note || "";
+      renderStudents();
+    }
+
+    function readForm() {
+      draft.name = document.getElementById("c-name").value.trim();
+      draft.grade = document.getElementById("c-grade").value;
+      draft.note = document.getElementById("c-note").value.trim();
+    }
+
+    function renderStudents() {
+      var body = document.getElementById("student-body");
+      var emptyP = document.getElementById("student-empty");
+      body.innerHTML = "";
+      var list = S.classStudents(draft);
+      if (list.length === 0) {
+        emptyP.style.display = "";
+        return;
+      }
+      emptyP.style.display = "none";
+      list.forEach(function (st) {
+        var tr = document.createElement("tr");
+        tr.setAttribute("data-student-id", st.id);
+        tr.innerHTML =
+          '<td class="seat-cell"><input type="text" data-sf="seat" value="' + S.esc(st.seat) + '" /></td>' +
+          '<td><input type="text" data-sf="name" value="' + S.esc(st.name) + '" /></td>' +
+          '<td class="act-cell"><button type="button" class="btn btn-sm btn-danger" data-del-student="' + st.id + '">刪除</button></td>';
+        body.appendChild(tr);
+      });
+    }
+
+    document.getElementById("student-body").addEventListener("input", function (e) {
+      var el = e.target;
+      var key = el.getAttribute("data-sf");
+      if (!key) return;
+      var tr = el.closest("[data-student-id]");
+      var st = draft.students.filter(function (s) { return s.id === tr.getAttribute("data-student-id"); })[0];
+      if (st) st[key] = el.value;
+    });
+
+    document.getElementById("student-body").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-del-student]");
+      if (!btn) return;
+      var sid = btn.getAttribute("data-del-student");
+      draft.students = draft.students.filter(function (s) { return s.id !== sid; });
+      renderStudents();
+    });
+
+    document.getElementById("btn-add-student").addEventListener("click", function () {
+      var seat = document.getElementById("st-seat").value.trim();
+      var name = document.getElementById("st-name").value.trim();
+      if (!name && !seat) { flash(editNotice, "請至少填寫座號或姓名。"); return; }
+      draft.students.push({
+        id: "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        seat: seat, name: name
+      });
+      document.getElementById("st-seat").value = "";
+      document.getElementById("st-name").value = "";
+      renderStudents();
+    });
+
+    document.getElementById("btn-bulk").addEventListener("click", function () {
+      var text = document.getElementById("bulk-text").value;
+      var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      var bn = document.getElementById("bulk-notice");
+      if (lines.length === 0) {
+        bn.textContent = "請先貼上名單。"; bn.classList.add("show"); bn.classList.remove("ok"); return;
+      }
+      var added = 0, bad = 0;
+      lines.forEach(function (line) {
+        var parts = line.split(/[,\uFF0C\t]|\s{2,}/).map(function (x) { return x.trim(); }).filter(Boolean);
+        if (parts.length === 0) { bad++; return; }
+        var seat = "", name = "";
+        if (parts.length === 1) {
+          if (/^\d+$/.test(parts[0])) seat = parts[0]; else name = parts[0];
+        } else {
+          seat = parts[0]; name = parts.slice(1).join(" ");
+        }
+        draft.students.push({
+          id: "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+          seat: seat, name: name
+        });
+        added++;
+      });
+      document.getElementById("bulk-text").value = "";
+      renderStudents();
+      bn.textContent = "匯入完成：新增 " + added + " 位學生" + (bad ? "、" + bad + " 行略過" : "") + "。";
+      bn.classList.add("show", "ok");
+    });
+
+    document.getElementById("btn-save").addEventListener("click", function () {
+      readForm();
+      if (!draft.name) { flash(editNotice, "請填寫班級名稱。"); return; }
+      draft.updatedAt = S.nowISO();
+      if (!S.saveClass(draft)) {
+        flash(editNotice, "儲存失敗：瀏覽器儲存空間可能已滿或被停用。");
+        return;
+      }
+      flash(listNotice, "已儲存「" + draft.name + "」。", true);
+      showList();
+    });
+
+    document.getElementById("btn-cancel").addEventListener("click", showList);
+    document.getElementById("btn-new").addEventListener("click", function () { openEditor(null); });
+
+    /* ---------- 匯出 / 匯入（CSV） ---------- */
+    var CSV_HEADER = ["班級ID", "班級名稱", "年級", "班級備註", "座號", "姓名"];
+
+    document.getElementById("btn-export").addEventListener("click", function () {
+      var store = S.loadClasses();
+      var lines = [S.csvLine(CSV_HEADER)];
+      store.classes.forEach(function (c) {
+        var students = (c.students || []).slice().sort(function (a, b) {
+          return String(a.seat || "").localeCompare(String(b.seat || ""), "zh-Hant", { numeric: true });
+        });
+        if (students.length === 0) {
+          lines.push(S.csvLine([c.id, c.name || "", c.grade || "", c.note || "", "", ""]));
+        } else {
+          students.forEach(function (st) {
+            lines.push(S.csvLine([c.id, c.name || "", c.grade || "", c.note || "", st.seat || "", st.name || ""]));
+          });
+        }
+      });
+      var d = new Date();
+      var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      S.downloadText("quiz-helper-classes-" + stamp + ".csv", lines.join("\r\n") + "\r\n");
+      flash(listNotice, "已匯出 " + store.classes.length + " 個班級（CSV）。", true);
+    });
+
+    document.getElementById("btn-import").addEventListener("click", function () {
+      document.getElementById("file-import").click();
+    });
+
+    document.getElementById("file-import").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var rows = S.parseCSV(reader.result);
+          if (rows.length < 2) throw new Error("format");
+          var header = rows[0].map(function (h) { return String(h).trim(); });
+          var idx = {};
+          header.forEach(function (h, i) { idx[h] = i; });
+          if (idx["班級名稱"] == null && idx["班級ID"] == null) throw new Error("format");
+          function cell(row, key) {
+            var i = idx[key];
+            return (i == null || row[i] == null) ? "" : String(row[i]).trim();
+          }
+          var byKey = {}, order = [];
+          rows.slice(1).forEach(function (row) {
+            var cid = cell(row, "班級ID");
+            var cname = cell(row, "班級名稱");
+            var key = cid || ("name:" + cname);
+            if (!key || key === "name:") return;
+            if (!byKey[key]) {
+              byKey[key] = {
+                id: cid || ("c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8)),
+                name: cname,
+                grade: cell(row, "年級"),
+                note: cell(row, "班級備註"),
+                students: [],
+                createdAt: S.nowISO(),
+                updatedAt: S.nowISO(),
+                ownerId: "local-device",
+                syncState: "local"
+              };
+              order.push(key);
+            }
+            var seat = cell(row, "座號");
+            var sname = cell(row, "姓名");
+            if (seat || sname) {
+              byKey[key].students.push({ seat: seat, name: sname });
+            }
+          });
+          var incoming = order.map(function (k) { return byKey[k]; });
+          if (incoming.length === 0) throw new Error("format");
+          var store = S.loadClasses();
+          var added = 0, updated = 0;
+          incoming.forEach(function (c) {
+            var existing = store.classes.filter(function (x) { return x.id === c.id; })[0];
+            if (existing) {
+              store.classes = store.classes.map(function (x) { return x.id === c.id ? c : x; });
+              updated++;
+            } else {
+              store.classes.push(c);
+              added++;
+            }
+          });
+          S.saveClasses(store);
+          renderList();
+          flash(listNotice, "匯入完成：新增 " + added + " 個、更新 " + updated + " 個班級。", true);
+        } catch (err) {
+          flash(listNotice, "匯入失敗：檔案格式不正確（需為本頁匯出的 CSV）。");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    /* ---------- 從老師自製 CSV 建立班級 ---------- */
+    document.getElementById("btn-roster-import").addEventListener("click", function () {
+      var input = document.getElementById("file-roster");
+      if (!input.files || !input.files[0]) {
+        flash(document.getElementById("roster-notice"), "請先選擇一個 CSV 檔。");
+        return;
+      }
+      var file = input.files[0];
+      var reader = new FileReader();
+      reader.onload = function () {
+        var rn = document.getElementById("roster-notice");
+        try {
+          var baseName = String(file.name || "").replace(/\.[^.]+$/, "");
+          var parsed = S.parseRosterCSV(reader.result, baseName || "匯入的班級");
+          if (!parsed.classes || parsed.classes.length === 0) {
+            flash(rn, "匯入失敗：" + (parsed.warnings[0] || "檔案中沒有可讀取的學生資料。"));
+            return;
+          }
+          var store = S.loadClasses();
+          var added = 0, updated = 0, totalStudents = 0;
+          parsed.classes.forEach(function (c) {
+            var existing = store.classes.filter(function (x) { return x.name === c.name; })[0];
+            var students = c.students.map(function (st) {
+              return {
+                id: "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+                seat: st.seat || "",
+                name: st.name || ""
+              };
+            });
+            totalStudents += students.length;
+            if (existing) {
+              existing.grade = c.grade || existing.grade;
+              existing.note = c.note || existing.note;
+              existing.students = students;
+              existing.updatedAt = S.nowISO();
+              updated++;
+            } else {
+              store.classes.push({
+                id: "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8),
+                name: c.name,
+                grade: c.grade || "",
+                note: c.note || "",
+                students: students,
+                createdAt: S.nowISO(),
+                updatedAt: S.nowISO(),
+                ownerId: "local-device",
+                syncState: "local"
+              });
+              added++;
+            }
+          });
+          S.saveClasses(store);
+          renderList();
+          var msg = "匯入完成：新增 " + added + " 個、更新 " + updated + " 個班級，共 " + totalStudents + " 位學生。";
+          if (parsed.warnings && parsed.warnings.length) msg += "（" + parsed.warnings.join(" ") + "）";
+          flash(rn, msg, true);
+        } catch (err) {
+          flash(rn, "匯入失敗：無法讀取這個檔案，請確認是 CSV 格式。");
+        }
+        document.getElementById("file-roster").value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    renderList();
+  })();
+  </script>
+</body>
+</html>

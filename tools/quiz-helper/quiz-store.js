@@ -216,6 +216,303 @@
     return r[id];
   }
 
+  /* ---------- 班級資料 ----------
+   * 與測驗分開儲存，供「班級資料」頁管理，並可被掃描閱卷等頁面匯入使用。
+   * 資料形狀同樣預留 schemaVersion / ownerId，未來可接雲端帳號同步。
+   */
+  var CLASS_KEY = "eel.quizHelper.classes.v1";
+
+  function loadClasses() {
+    var raw = null;
+    try { raw = localStorage.getItem(CLASS_KEY); } catch (e) { raw = null; }
+    if (!raw) return { schemaVersion: SCHEMA_VERSION, ownerId: currentOwnerId(), classes: [] };
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object") throw new Error("bad");
+      if (!Array.isArray(data.classes)) data.classes = [];
+      if (!data.schemaVersion) data.schemaVersion = SCHEMA_VERSION;
+      if (!data.ownerId) data.ownerId = currentOwnerId();
+      return data;
+    } catch (e) {
+      return { schemaVersion: SCHEMA_VERSION, ownerId: currentOwnerId(), classes: [] };
+    }
+  }
+
+  function saveClasses(store) {
+    store.schemaVersion = SCHEMA_VERSION;
+    store.ownerId = store.ownerId || currentOwnerId();
+    try { localStorage.setItem(CLASS_KEY, JSON.stringify(store)); return true; }
+    catch (e) { return false; }
+  }
+
+  function getClass(id) {
+    var store = loadClasses();
+    return store.classes.filter(function (c) { return c.id === id; })[0] || null;
+  }
+
+  function saveClass(cls) {
+    var store = loadClasses();
+    cls.updatedAt = nowISO();
+    var found = false;
+    store.classes = store.classes.map(function (c) {
+      if (c.id === cls.id) { found = true; return cls; }
+      return c;
+    });
+    if (!found) store.classes.push(cls);
+    return saveClasses(store);
+  }
+
+  function deleteClass(id) {
+    var store = loadClasses();
+    store.classes = store.classes.filter(function (c) { return c.id !== id; });
+    return saveClasses(store);
+  }
+
+  function classStudentCount(cls) { return (cls && cls.students) ? cls.students.length : 0; }
+
+  // 依座號（數字）排序的學生清單
+  function classStudents(cls) {
+    var arr = (cls && cls.students) ? cls.students.slice() : [];
+    arr.sort(function (a, b) {
+      var sa = parseInt(a.seat, 10), sb = parseInt(b.seat, 10);
+      if (!isNaN(sa) && !isNaN(sb) && sa !== sb) return sa - sb;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+    return arr;
+  }
+
+  // 把某班學生匯入某場測驗（同座號或同姓名視為同一人，更新其座號／姓名）
+  function importClassStudents(quiz, cls) {
+    var r = ensureResponses(quiz);
+    var list = classStudents(cls);
+    var added = 0, updated = 0;
+    list.forEach(function (cs) {
+      var existing = Object.keys(r).map(function (k) { return r[k]; }).filter(function (s) {
+        return (cs.seat && s.seat === cs.seat) || (cs.name && s.name === cs.name);
+      })[0];
+      if (existing) {
+        existing.seat = cs.seat || existing.seat;
+        existing.name = cs.name || existing.name;
+        existing.updatedAt = nowISO();
+        updated++;
+      } else {
+        var id = "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        r[id] = { id: id, name: cs.name || "", seat: cs.seat || "", answers: {}, updatedAt: nowISO() };
+        added++;
+      }
+    });
+    return { added: added, updated: updated };
+  }
+
+  /* ---------- CSV 工具（匯出／匯入備份用） ---------- */
+  function csvCell(v) {
+    var s = (v == null) ? "" : String(v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function csvLine(arr) {
+    return arr.map(csvCell).join(",");
+  }
+
+  // 解析 CSV 文字為二維陣列（支援引號、逗號、換行、BOM）
+  function parseCSV(text) {
+    var s = String(text == null ? "" : text);
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+    var rows = [], row = [], cell = "", inQ = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (s[i + 1] === '"') { cell += '"'; i++; }
+          else inQ = false;
+        } else cell += ch;
+      } else if (ch === '"') {
+        inQ = true;
+      } else if (ch === ",") {
+        row.push(cell); cell = "";
+      } else if (ch === "\r") {
+        if (s[i + 1] === "\n") i++;
+        row.push(cell); cell = ""; rows.push(row); row = [];
+      } else if (ch === "\n") {
+        row.push(cell); cell = ""; rows.push(row); row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) {
+      return r.some(function (c) { return String(c).trim() !== ""; });
+    });
+  }
+
+  /* ---------- 班級名單 CSV 匯入（接受老師自製的各種欄位） ----------
+   * 回傳 { classes: [{ name, grade, note, students: [{seat, name}] }], warnings: [] }
+   * 支援：
+   *  - 分隔符：逗號、Tab、分號（自動偵測）
+   *  - 標題列欄位別名（不分大小寫、可含空白）：
+   *      座號：座號 / 學號 / 號碼 / 編號 / 序號 / seat / no / number / id
+   *      姓名：姓名 / 名字 / 學生姓名 / 學生 / name / student
+   *      班級：班級 / 班級名稱 / 班別 / 班 / class / classname
+   *      年級：年級 / grade
+   *      備註：備註 / 說明 / note / remark
+   *  - 沒有標題列時：第一欄視為座號、第二欄視為姓名（若只有一欄且為數字→座號，否則→姓名）
+   *  - 同一檔案含多個班級（有「班級」欄且值不同）會拆成多個班級
+   *  - 沒有「班級」欄時，使用傳入的 defaultClassName（通常是檔名）
+   */
+  function normHeader(h) {
+    return String(h == null ? "" : h).replace(/^\uFEFF/, "").trim().toLowerCase().replace(/\s+/g, "");
+  }
+
+  var ROSTER_ALIASES = {
+    seat: ["座號", "學號", "號碼", "編號", "序號", "seat", "no", "number", "id", "座號/學號"],
+    name: ["姓名", "名字", "學生姓名", "學生", "name", "student", "studentname"],
+    cls: ["班級", "班級名稱", "班別", "班", "class", "classname", "班級名"],
+    grade: ["年級", "grade"],
+    note: ["備註", "說明", "note", "remark", "memo"]
+  };
+
+  function detectDelimiter(text) {
+    var firstLine = String(text || "").split(/\r?\n/).filter(function (l) { return l.trim() !== ""; })[0] || "";
+    var counts = { ",": 0, "\t": 0, ";": 0 };
+    var inQ = false;
+    for (var i = 0; i < firstLine.length; i++) {
+      var ch = firstLine[i];
+      if (ch === '"') inQ = !inQ;
+      else if (!inQ && counts[ch] != null) counts[ch]++;
+    }
+    var best = ",", bestN = 0;
+    Object.keys(counts).forEach(function (k) { if (counts[k] > bestN) { bestN = counts[k]; best = k; } });
+    return best;
+  }
+
+  function splitDelimited(text, delim) {
+    // 以指定分隔符解析（支援引號與換行）
+    var s = String(text == null ? "" : text);
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+    var rows = [], row = [], cell = "", inQ = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (s[i + 1] === '"') { cell += '"'; i++; }
+          else inQ = false;
+        } else cell += ch;
+      } else if (ch === '"') {
+        inQ = true;
+      } else if (ch === delim) {
+        row.push(cell); cell = "";
+      } else if (ch === "\r") {
+        if (s[i + 1] === "\n") i++;
+        row.push(cell); cell = ""; rows.push(row); row = [];
+      } else if (ch === "\n") {
+        row.push(cell); cell = ""; rows.push(row); row = [];
+      } else cell += ch;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) {
+      return r.some(function (c) { return String(c).trim() !== ""; });
+    });
+  }
+
+  function matchAlias(headerCell) {
+    var h = normHeader(headerCell);
+    if (!h) return null;
+    var keys = Object.keys(ROSTER_ALIASES);
+    for (var i = 0; i < keys.length; i++) {
+      var list = ROSTER_ALIASES[keys[i]];
+      for (var j = 0; j < list.length; j++) {
+        if (h === normHeader(list[j])) return keys[i];
+      }
+    }
+    // 部分包含（例如「學生姓名(必填)」）
+    for (var k = 0; k < keys.length; k++) {
+      var l2 = ROSTER_ALIASES[keys[k]];
+      for (var m = 0; m < l2.length; m++) {
+        var a = normHeader(l2[m]);
+        if (a.length >= 2 && h.indexOf(a) !== -1) return keys[k];
+      }
+    }
+    return null;
+  }
+
+  function parseRosterCSV(text, defaultClassName) {
+    var warnings = [];
+    var raw = String(text == null ? "" : text);
+    if (raw.charCodeAt(0) === 0xFEFF) raw = raw.slice(1);
+    var delim = detectDelimiter(raw);
+    var rows = splitDelimited(raw, delim);
+    if (rows.length === 0) return { classes: [], warnings: ["檔案是空的。"] };
+
+    // 判斷第一列是否為標題列
+    var first = rows[0];
+    var map = { seat: -1, name: -1, cls: -1, grade: -1, note: -1 };
+    var matched = 0;
+    first.forEach(function (h, i) {
+      var key = matchAlias(h);
+      if (key && map[key] === -1) { map[key] = i; matched++; }
+    });
+    var hasHeader = matched > 0;
+    var dataRows = hasHeader ? rows.slice(1) : rows;
+
+    if (!hasHeader) {
+      // 無標題列：第一欄座號、第二欄姓名
+      map.seat = 0;
+      map.name = first.length > 1 ? 1 : -1;
+      if (first.length === 1) {
+        // 單欄：數字視為座號，否則姓名
+        map.seat = -1; map.name = 0;
+      }
+      warnings.push("未偵測到標題列，已以「第一欄＝座號、第二欄＝姓名」方式讀取。");
+    } else if (map.name === -1 && map.seat === -1) {
+      return { classes: [], warnings: ["找不到「座號」或「姓名」欄位。"] };
+    }
+
+    function cell(row, i) {
+      if (i < 0 || row[i] == null) return "";
+      return String(row[i]).trim();
+    }
+
+    var groups = {}, order = [];
+    dataRows.forEach(function (row) {
+      var seat = cell(row, map.seat);
+      var name = cell(row, map.name);
+      var clsName = cell(row, map.cls);
+      var grade = cell(row, map.grade);
+      var note = cell(row, map.note);
+      if (!seat && !name) return;
+      // 單欄模式：數字→座號，其餘→姓名
+      if (map.seat === -1 && map.name >= 0) {
+        if (/^\d+$/.test(name)) { seat = name; name = ""; }
+      }
+      var key = clsName || (defaultClassName || "匯入的班級");
+      if (!groups[key]) {
+        groups[key] = { name: key, grade: grade, note: note, students: [] };
+        order.push(key);
+      }
+      if (!groups[key].grade && grade) groups[key].grade = grade;
+      if (!groups[key].note && note) groups[key].note = note;
+      groups[key].students.push({ seat: seat, name: name });
+    });
+
+    var classes = order.map(function (k) { return groups[k]; });
+    if (classes.length === 0) warnings.push("檔案中沒有可讀取的學生資料。");
+    return { classes: classes, warnings: warnings };
+  }
+
+  function csvBlob(text) {
+    return new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" });
+  }
+
+  function downloadText(filename, text) {
+    var url = URL.createObjectURL(csvBlob(text));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -245,7 +542,22 @@
     ensureResponses: ensureResponses,
     studentList: studentList,
     addStudent: addStudent,
+    CLASS_KEY: CLASS_KEY,
+    loadClasses: loadClasses,
+    saveClasses: saveClasses,
+    getClass: getClass,
+    saveClass: saveClass,
+    deleteClass: deleteClass,
+    classStudentCount: classStudentCount,
+    classStudents: classStudents,
+    importClassStudents: importClassStudents,
     esc: esc,
+    csvCell: csvCell,
+    csvLine: csvLine,
+    parseCSV: parseCSV,
+    parseRosterCSV: parseRosterCSV,
+    csvBlob: csvBlob,
+    downloadText: downloadText,
     queryParam: queryParam,
     nowISO: nowISO,
     uid: uid

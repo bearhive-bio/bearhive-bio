@@ -243,7 +243,7 @@
         <div class="toolbar-left">
           <button type="button" class="btn btn-sm" id="btn-export">匯出備份</button>
           <button type="button" class="btn btn-sm" id="btn-import">匯入備份</button>
-          <input type="file" id="file-import" accept="application/json,.json" class="hidden" />
+          <input type="file" id="file-import" accept="text/csv,.csv" class="hidden" />
           <button type="button" class="btn btn-primary" id="btn-new">＋ 新增測驗</button>
         </div>
       </div>
@@ -343,6 +343,7 @@
     </div>
   </div>
 
+  <script src="quiz-store.js"></script>
   <script>
   (function () {
     "use strict";
@@ -355,6 +356,7 @@
      *   之後接上雲端時，只要把 store 換成 API 呼叫即可，
      *   資料形狀不需改變。
      * ======================================================= */
+    var S = window.QuizStore;
     var STORAGE_KEY = "eel.quizHelper.quizzes.v1";
     var SCHEMA_VERSION = 1;
 
@@ -967,28 +969,64 @@
     });
 
     /* =========================================================
-     * 匯出 / 匯入
+     * 匯出 / 匯入（CSV）
+     * 每列一筆資料：資料類型=題目（每個大題的每一題一列）
+     *               資料類型=學生（每位學生一列，作答以「題號:答案;」串接）
      * ======================================================= */
+    var CSV_HEADER = [
+      "資料類型", "測驗ID", "測驗名稱", "年級", "班級", "科目", "測驗日期", "備註",
+      "大題ID", "大題名稱", "題型", "題號範圍", "單題分數", "分數計算方式", "答錯扣分",
+      "題號", "標準答案", "特殊答案", "特殊答案備註",
+      "學生ID", "座號", "姓名", "作答"
+    ];
+
+    function csvCell(v) { return S.csvCell(v); }
+
     document.getElementById("btn-export").addEventListener("click", function () {
-      var payload = {
-        app: "eel-quiz-helper",
-        schemaVersion: SCHEMA_VERSION,
-        ownerId: store.ownerId || currentOwnerId(),
-        exportedAt: nowISO(),
-        quizzes: store.quizzes
-      };
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
+      var lines = [S.csvLine(CSV_HEADER)];
+      store.quizzes.forEach(function (q) {
+        var base = [q.id, q.name || "", q.grade || "", q.className || "", q.subject || "", q.date || "", q.note || ""];
+        (q.parts || []).forEach(function (part) {
+          var qnos = parseRange(part.range);
+          if (qnos.length === 0) {
+            lines.push(S.csvLine(["題目"].concat(base, [
+              part.id || "", part.name || "", part.type || "", part.range || "",
+              part.perScore == null ? "" : part.perScore, part.scoring || "",
+              part.penalty == null ? "" : part.penalty,
+              "", "", "", "", "", "", "", ""
+            ])));
+            return;
+          }
+          qnos.forEach(function (n) {
+            var sp = (part.specials || {})[String(n)] || null;
+            lines.push(S.csvLine(["題目"].concat(base, [
+              part.id || "", part.name || "", part.type || "", part.range || "",
+              part.perScore == null ? "" : part.perScore, part.scoring || "",
+              part.penalty == null ? "" : part.penalty,
+              String(n),
+              (part.answers || {})[String(n)] || "",
+              sp ? (sp.mode || "") : "",
+              sp ? (sp.note || "") : "",
+              "", "", "", ""
+            ])));
+          });
+        });
+        var responses = q.responses || {};
+        Object.keys(responses).forEach(function (sid) {
+          var st = responses[sid] || {};
+          var ans = st.answers || {};
+          var ansStr = Object.keys(ans).sort(function (a, b) { return Number(a) - Number(b); })
+            .map(function (k) { return k + ":" + ans[k]; }).join(";");
+          lines.push(S.csvLine(["學生"].concat(base, [
+            "", "", "", "", "", "", "", "", "", "", "", "",
+            st.id || sid, st.seat || "", st.name || "", ansStr
+          ])));
+        });
+      });
       var d = new Date();
       var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
-      a.href = url;
-      a.download = "quiz-helper-backup-" + stamp + ".json";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      flash(listNotice, "已匯出 " + store.quizzes.length + " 筆測驗備份。", true);
+      S.downloadText("quiz-helper-backup-" + stamp + ".csv", lines.join("\r\n") + "\r\n");
+      flash(listNotice, "已匯出 " + store.quizzes.length + " 筆測驗（CSV）。", true);
     });
 
     document.getElementById("btn-import").addEventListener("click", function () {
@@ -1001,12 +1039,87 @@
       var reader = new FileReader();
       reader.onload = function () {
         try {
-          var data = JSON.parse(reader.result);
-          var incoming = Array.isArray(data) ? data : (data && data.quizzes);
-          if (!Array.isArray(incoming)) throw new Error("format");
+          var rows = S.parseCSV(reader.result);
+          if (rows.length < 2) throw new Error("format");
+          var header = rows[0].map(function (h) { return String(h).trim(); });
+          var idx = {};
+          header.forEach(function (h, i) { idx[h] = i; });
+          if (idx["測驗ID"] == null || idx["資料類型"] == null) throw new Error("format");
+          function cell(row, key) {
+            var i = idx[key];
+            return (i == null || row[i] == null) ? "" : String(row[i]).trim();
+          }
+          var byId = {}, order = [];
+          rows.slice(1).forEach(function (row) {
+            var qid = cell(row, "測驗ID");
+            if (!qid) return;
+            if (!byId[qid]) {
+              byId[qid] = {
+                id: qid,
+                name: cell(row, "測驗名稱"),
+                grade: cell(row, "年級"),
+                className: cell(row, "班級"),
+                subject: cell(row, "科目"),
+                date: cell(row, "測驗日期"),
+                note: cell(row, "備註"),
+                parts: [],
+                responses: {},
+                createdAt: nowISO(),
+                updatedAt: nowISO(),
+                ownerId: currentOwnerId(),
+                syncState: "local"
+              };
+              order.push(qid);
+            }
+            var q = byId[qid];
+            var kind = cell(row, "資料類型");
+            if (kind === "題目") {
+              var pid = cell(row, "大題ID") || ("p_" + q.parts.length);
+              var part = q.parts.filter(function (p) { return p.id === pid; })[0];
+              if (!part) {
+                part = {
+                  id: pid,
+                  name: cell(row, "大題名稱"),
+                  type: cell(row, "題型") || "單選題",
+                  range: cell(row, "題號範圍"),
+                  perScore: cell(row, "單題分數"),
+                  scoring: cell(row, "分數計算方式") || "每題配分",
+                  penalty: cell(row, "答錯扣分"),
+                  answers: {},
+                  specials: {}
+                };
+                q.parts.push(part);
+              }
+              var qno = cell(row, "題號");
+              if (qno) {
+                var ans = cell(row, "標準答案");
+                if (ans) part.answers[qno] = ans;
+                var spMode = cell(row, "特殊答案");
+                if (spMode) part.specials[qno] = { mode: spMode, note: cell(row, "特殊答案備註") };
+              }
+            } else if (kind === "學生") {
+              var sid = cell(row, "學生ID") || ("s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8));
+              var answers = {};
+              cell(row, "作答").split(";").forEach(function (pair) {
+                if (!pair) return;
+                var i = pair.indexOf(":");
+                if (i < 0) return;
+                var k = pair.slice(0, i).trim(), v = pair.slice(i + 1).trim();
+                if (k) answers[k] = v;
+              });
+              q.responses[sid] = {
+                id: sid,
+                name: cell(row, "姓名"),
+                seat: cell(row, "座號"),
+                answers: answers,
+                updatedAt: nowISO()
+              };
+            }
+          });
+          var incoming = order.map(function (k) { return byId[k]; });
+          if (incoming.length === 0) throw new Error("format");
           var added = 0, updated = 0;
           incoming.forEach(function (q) {
-            if (!q || !q.id) return;
             var existing = store.quizzes.filter(function (x) { return x.id === q.id; })[0];
             if (existing) {
               store.quizzes = store.quizzes.map(function (x) { return x.id === q.id ? q : x; });
@@ -1020,7 +1133,7 @@
           renderList();
           flash(listNotice, "匯入完成：新增 " + added + " 筆、更新 " + updated + " 筆。", true);
         } catch (err) {
-          flash(listNotice, "匯入失敗：檔案格式不正確。");
+          flash(listNotice, "匯入失敗：檔案格式不正確（需為本頁匯出的 CSV）。");
         }
         e.target.value = "";
       };

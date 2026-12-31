@@ -147,16 +147,6 @@
       font-weight: 600;
       color: var(--primary);
     }
-    .action-card.primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .action-card.primary .action-icon { background: rgba(255,255,255,0.16); color: #fff; }
-    .action-card.primary p { color: rgba(255,255,255,0.82); }
-    .action-card.primary .action-tag { color: #fff; }
-    .action-card.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-
     .notice {
       margin-top: 28px;
       background: var(--accent-soft);
@@ -200,12 +190,12 @@
     <p class="lead">隨堂考的一站式入口。班級資料、測驗資訊、印答案卡與系統設定，四個功能都在這一頁。</p>
 
     <div class="action-grid">
-      <button type="button" class="action-card" data-pending="班級資料">
+      <a class="action-card" href="quiz-classes.html">
         <span class="action-icon">👥</span>
         <h2>班級資料</h2>
         <p>管理班級名單、座號與學生資料。</p>
-        <span class="action-tag">尚未開放 →</span>
-      </button>
+        <span class="action-tag">開啟班級資料 →</span>
+      </a>
 
       <a class="action-card" href="quiz-info.html">
         <span class="action-icon">📝</span>
@@ -214,7 +204,7 @@
         <span class="action-tag">開啟測驗資訊 →</span>
       </a>
 
-      <a class="action-card primary" href="https://static.teamily.ai/sites/62b0152f-0c50-43fc-be57-4204499511d7/webpages/answer-sheet-generator_v6/index.html" target="_blank" rel="noopener">
+      <a class="action-card" href="https://static.teamily.ai/sites/62b0152f-0c50-43fc-be57-4204499511d7/webpages/answer-sheet-generator_v6/index.html" target="_blank" rel="noopener">
         <span class="action-icon">🖨️</span>
         <h2>印答案卡</h2>
         <p>開啟答案卡產生器，設定後可直接列印或下載 PNG。</p>
@@ -240,7 +230,7 @@
     const notice = document.getElementById("notice");
     document.querySelectorAll("[data-pending]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        notice.textContent = `「${btn.dataset.pending}」功能尚未開放，目前可使用「測驗資訊」與「印答案卡」。`;
+        notice.textContent = `「${btn.dataset.pending}」功能尚未開放，目前可使用「班級資料」、「測驗資訊」與「印答案卡」。`;
         notice.classList.add("show");
       });
     });

@@ -106,6 +106,27 @@
         '<div class="notice" id="notice" role="status"></div>' +
       '</div>';
 
+      // 從班級名單匯入
+      var classes = S.loadClasses().classes;
+      html += '<div class="panel">' +
+        '<div class="panel-head"><h2>從班級名單匯入</h2><span class="hint">在「班級資料」建立的名單</span></div>';
+      if (classes.length === 0) {
+        html += '<p class="muted">目前沒有班級名單。可先到 <a href="quiz-classes.html" style="color:var(--primary);text-decoration:underline">班級資料</a> 建立班級與學生。</p>';
+      } else {
+        html += '<div class="row">' +
+          '<div class="field"><label for="import-class">選擇班級</label><select id="import-class">' +
+            classes.map(function (c) {
+              return '<option value="' + c.id + '">' + S.esc(c.name || "（未命名班級）") +
+                (c.grade ? "（" + S.esc(c.grade) + "）" : "") + ' — ' + S.classStudentCount(c) + ' 人</option>';
+            }).join("") +
+          '</select></div>' +
+          '<button type="button" class="btn btn-primary" id="btn-import-class">匯入此班學生</button>' +
+        '</div>' +
+        '<p class="muted" style="margin-top:10px">同座號或同姓名者會更新其座號／姓名，不會重複新增。</p>';
+      }
+      html += '<div class="notice" id="import-notice" role="status"></div>' +
+      '</div>';
+
       html += '<div class="panel">' +
         '<div class="panel-head"><h2>學生名單（' + students.length + ' 人）</h2>' +
         '<span class="hint">點一列即可輸入該生作答</span></div>';
@@ -236,6 +257,20 @@
       if (closeBtn) closeBtn.addEventListener("click", function () {
         activeStudentId = null;
         render();
+      });
+
+      var importBtn = document.getElementById("btn-import-class");
+      if (importBtn) importBtn.addEventListener("click", function () {
+        var sel = document.getElementById("import-class");
+        var cls = S.getClass(sel.value);
+        var n = document.getElementById("import-notice");
+        if (!cls) { n.textContent = "找不到這個班級。"; n.classList.add("show"); n.classList.remove("ok"); return; }
+        var res = S.importClassStudents(quiz, cls);
+        S.saveQuiz(quiz);
+        render();
+        var n2 = document.getElementById("import-notice");
+        n2.textContent = "已從「" + (cls.name || "班級") + "」匯入：新增 " + res.added + " 人、更新 " + res.updated + " 人。";
+        n2.classList.add("show", "ok");
       });
 
       var bulkBtn = document.getElementById("btn-bulk");
